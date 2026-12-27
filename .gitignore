@@ -1,0 +1,9 @@
+node_modules/
+dist/
+data/raw/
+private/
+.DS_Store
+__pycache__/
+docs/
+tests/
+data/osm/

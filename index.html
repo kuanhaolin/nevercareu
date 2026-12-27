@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>校園3D地圖</title>
+<meta name="description" content="從 3D 台灣飛進大學校園，找到要去的那棟樓。目前收錄國立中央大學。非官方。">
+<meta name="theme-color" content="#a9c3cc">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2a10 10 0 0 0-10 10c0 7 10 18 10 18s10-11 10-18A10 10 0 0 0 16 2z' fill='%23e4502c'/%3E%3Ccircle cx='16' cy='12' r='4' fill='%23fff'/%3E%3C/svg%3E">
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="3D 地圖畫面"></canvas>
+
+<div id="taiwan-ui" class="ui off">
+  <div id="taiwan-labels" class="labels"></div>
+  <div id="schools" class="find"><label class="glass pill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="school-q" type="search" placeholder="搜尋學校、縣市" aria-label="搜尋學校、縣市" autocomplete="off"><kbd>/</kbd></label><div id="school-list" class="glass panel" hidden></div></div>
+</div>
+
+<div id="campus-ui" class="ui off">
+  <div id="labels" class="labels"></div>
+  <button id="back" class="glass pill">← 台灣</button>
+  <div id="find" class="find"><label class="glass pill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="q" type="search" placeholder="搜尋系院、代號" aria-label="搜尋系院、代號" autocomplete="off"><kbd>/</kbd></label><div id="list" class="glass panel" hidden></div></div>
+  <div id="card" class="sheet" hidden><h2></h2><p></p><div class="in"></div><div class="act"><button class="go">走到這裡</button><a class="site" target="_blank" rel="noopener" hidden>官網</a></div><button class="x" aria-label="關閉">×</button></div>
+  <div id="tip" hidden></div>
+  <button id="fwd" hidden>往前走</button>
+  <div id="bar" class="glass"><div class="seg"><button id="air" aria-pressed="true">俯瞰</button><button id="walk" aria-pressed="false">第三視角</button></div><label><span id="clock">15:36</span><input id="time" type="range" min="5" max="23" step="0.05" value="15.6" aria-label="時間"></label></div>
+</div>
+
+<button id="north" aria-label="指北針，點一下轉回正北" title="轉回正北"><b>北</b><svg viewBox="-8 -17 16 34" aria-hidden="true"><path d="M0-16L-6 0H0z" fill="#fffdf6"/><path d="M0-16L6 0H0z" fill="#d5dad9"/><path d="M0 16L-6 0H0z" fill="#8d999e"/><path d="M0 16L6 0H0z" fill="#75828a"/></svg></button>
+
+<button id="menu" class="glass pill" aria-label="選單" aria-expanded="false" aria-controls="menu-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span>選單</span></button>
+<div id="menu-panel" class="glass panel" hidden>
+  <section data-page="home">
+    <button class="row" data-open="rent">租屋<i>›</i></button>
+    <button class="row" data-open="food">美食<i>›</i></button>
+    <button class="row" data-open="about">關於這個網站<i>資料出處 ›</i></button>
+  </section>
+  <section data-page="rent" hidden>
+    <button class="row back">‹ 選單</button>
+    <h2>租屋</h2>
+    <p>內容準備中</p>
+  </section>
+  <section data-page="food" hidden>
+    <button class="row back">‹ 選單</button>
+    <h2>美食</h2>
+    <p>內容準備中</p>
+  </section>
+  <section data-page="about" hidden>
+    <button class="row back">‹ 選單</button>
+    <h2>關於這個網站</h2>
+    <h3>說明</h3>
+    <p>本網站非官方網站。</p>
+    <h3>資料出處</h3>
+    <dl>
+      <dt>地圖</dt><dd>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></dd>
+      <dt>道路和房屋位置</dt><dd>內政部國土測繪中心電子地圖、空拍圖</dd>
+      <dt>地形</dt><dd>內政部 20 公尺網格 DTM、<span>AWS Terrain Tiles</span></dd>
+      <dt>海底地形</dt><dd>NOAA NCEI</dd>
+    </dl>
+    <h3>原始碼</h3>
+    <p><a href="https://github.com/kuanhaolin/nevercareu" target="_blank" rel="noopener">nevercareu</a><br>本專案程式碼以 MIT 授權條款釋出。</p>
+  </section>
+</div>
+
+<div id="clouds"><div><p id="cloud-text" role="status">正在展開台灣…</p><button id="retry" class="go" hidden>再試一次</button><button id="go-home" hidden>回台灣</button></div></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
