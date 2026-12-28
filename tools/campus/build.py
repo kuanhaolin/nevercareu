@@ -89,11 +89,13 @@ def main():
     fix = {b['osm']: b for b in json.loads((ROOT / 'data/ncu/buildings.json').read_text())['buildings']}
     rel = json.loads((OSM / 'campus.json').read_text())['elements'][0]
     campus = join([m for m in rel['members'] if m['type'] == 'way' and m.get('role') != 'inner'])
-    buildings, roads, areas, used, shown = [], [], [], set(), set()
+    buildings, roads, areas, used, shown, old = [], [], [], set(), set(), []
     gates = json.loads((ROOT / 'data/ncu/gates.json').read_text())['gates']   # in metres
     by_hand = json.loads((ROOT / 'data/ncu/around.json').read_text())            # in metres
     cafe = json.loads((ROOT / 'data/ncu/cafe.json').read_text())                 # in metres
     cafe.pop('_說明')
+    landmarks = json.loads((ROOT / 'data/ncu/landmarks.json').read_text())       # in metres
+    landmarks.pop('_說明')
     roofs = json.loads((ROOT / 'data/ncu/roofs.json').read_text())['roofs']
     moved = {r['osm']: r for g in gates for r in g.pop('roads', [])} | {r['osm']: r for r in by_hand['roads'] if 'osm' in r}   # roads that OpenStreetMap has in the wrong place
 
@@ -108,13 +110,13 @@ def main():
             if not floors and tags.get('building:levels'): floors, source = int(float(tags['building:levels'])), 'OpenStreetMap'
             if not floors: floors = (2 if a < 700 else 3) if on else ([2, 3, 3, 4, 4, 5][osm % 6] if a < 900 else [2, 3][osm % 2])
             style = f.get('style') or ('dorm' if dorm else 'teaching' if on and a > 300 else 'house')
-            height = round(floors * FLOOR[style] + .6, 1)
+            height = f.get('height') or round(floors * FLOOR[style] + .6, 1)
         b = {'id': f"{osm}{f.get('suffix', '')}", 'name': name, 'show': int(bool(name) and name not in shown), 'on': int(on), 'style': style,
              'floors': floors, 'h': height, 'src': source, 'p': flat(ring), 'holes': [flat(h) for h in holes]}
         for k in ('code', 'aliases', 'wall', 'glass', 'roof', 'notice'):
             if f.get(k): b[k] = f[k]
         if not on and 'roof' not in b and str(osm) in roofs: b['roof'] = roofs[str(osm)]
-        if late and not on: b['late'] = 1
+        if late and not on or f.get('late'): b['late'] = 1
         shown.add(name)
         buildings.append(b)
 
@@ -138,6 +140,7 @@ def main():
                 cx, cz = (sum(p[k] for p in o) / len(o) for k in (0, 1))
                 on, f = any(inside(cx, cz, r) for r in campus), fix.get(e['id'], {})
                 used.add(e['id'])
+                if f.get('dice'): old.append({'at': len(buildings), 'p': flat(o)} | ({'gone': 1} if f.get('gone') else {}) | ({'late': 1} if late else {}))
                 if f.get('gone'): continue
                 if 'outline' in f: o, inner = [tuple(p) for p in f['outline']], []
                 if 'shift' in f: o = [(x + f['shift'][0], z + f['shift'][1]) for x, z in o]
@@ -148,8 +151,9 @@ def main():
         elif 'highway' in t and e['type'] == 'way':
             r = moved.pop(e['id'], None)
             if r and r.get('drop'): continue
-            line = r.get('p', []) + (outer[0][r['from']:r.get('to')] if 'from' in r else []) + r.get('end', []) if r else outer[0]
-            roads.append([t['highway'], t.get('name', ''), r['w'] if r else WIDTH.get(t['highway'], 4), flat(line)])
+            path = lambda r: r.get('p', []) + (outer[0][r['from']:r.get('to')] if 'from' in r else []) + r.get('end', [])
+            roads.append([t['highway'], (r or {}).get('n', t.get('name', '')), r['w'] if r else WIDTH.get(t['highway'], 4), flat(path(r) if r else outer[0])])
+            if r and 'trees' in r: roads[-1].append([r['trees']['w'], flat(path(r['trees']))])      # the line that its trees were laid out along
         else:
             k = 'scrub' if e['id'] in DRY else t.get('natural') or t.get('leisure') or t.get('landuse')
             more = [{'c': COURTS[e['id']]}] if e['id'] in COURTS else []
@@ -159,7 +163,7 @@ def main():
         t = e['tags']
         areas += [[t['leisure'], t['name'], t['sport'], flat(o)] for o in join([m for m in e['members'] if m['role'] == 'outer'])]
     assert not moved, f'moved roads not found: {list(moved)}'
-    roads += [[r['k'], r.get('n', ''), r['w'], flat(r['p'])] for r in by_hand['roads'] if 'osm' not in r]
+    roads += [[r['k'], r.get('n', ''), r['w'], flat(r['p'])] + ([0] if r.get('trees') == 0 else []) for r in by_hand['roads'] if 'osm' not in r]
     areas += [[k, n, '', flat(p), {'c': c}] for k, n, p, c in by_hand['areas']]
     for g in gates:
         if 'walk' in g: roads.append(['footway', '', WIDTH['footway'], flat(g.pop('walk'))])
@@ -196,11 +200,41 @@ def main():
             areas.append(['parking', t.get('name', ''), t['amenity'], flat(metres(e['geometry']))])
     known = {n for n, _, _ in stores}
     stores += [(n, x, z) for n, x, z in shops if n not in known and not any(inside(x, z, r) for r in campus)]
-    outside = [m(b['p']) for b in buildings if not b['on']]
-    walls = streets.street_walls(outside, [(k, w, m(l)) for k, _, w, l in roads if any(abs(x) < 560 and 230 < z < 940 for x, z in m(l))])
-    street = {'signs': streets.signs(stores, walls), 'fronts': streets.fronts(walls, stores), 'poles': poles, 'wires': wires} | {k: by_hand[k] for k in ('lots', 'curbs', 'wickets', 'sheds')}
+    # What Street View shows instead: shops that are gone, and shops that are new or stand a little elsewhere.
+    changed = set(by_hand['closed']) | {n for n, _, _ in by_hand['shops']}
+    stores = [s for s in stores if s[0] not in changed | set(by_hand['quiet'])] + [tuple(s[:3]) for s in by_hand['shops'] + by_hand['signs']]
+    shops = [s for s in shops if s[0] not in changed] + [[n, round(x), round(z)] for n, x, z in by_hand['shops']]
+    outside = [(i, m(b['p'])) for i, b in enumerate(buildings) if not b['on']]
+    around = [(k, w, m(l)) for k, _, w, l, *_ in roads]
+    walls = streets.street_walls([p for _, p in outside], [r for r in around if any(abs(x) < 560 and 230 < z < 940 for x, z in r[2])])
+    halls = {str(t.pop('osm')) for t in by_hand['temples']}
+    walls = [(a, b, n, outside[k][0]) for a, b, n, k in walls if buildings[outside[k][0]]['id'] not in halls]
+    ground = streets.Ground(around, [m(b['p']) for b in buildings])
+    beside = streets.beside(poles, ground)
+    moved = {tuple(a): b for a, b in zip(poles, beside)}
+    wires = [[v for p in zip(w[::2], w[1::2]) for v in moved.get(p, p)] for w in wires]
+    rows = streets.fronts(walls, stores, ground)
+    signed = streets.signs(stores, walls)
+    for name, x, z, *hang in by_hand['signs']:          # on this wall only the sign that sticks out over the street
+        if hang: min((s for s in signed if s[0] == name), key=lambda s: math.dist(s[1:3], (x, z)))[6] = -1
+    # Along the southern half a wall without a sign is a home, even with a shop round the corner.
+    beside_door = streets.fronts(walls, [('', x, z) for x, z in by_hand['homes']], ground, 7)
+    homes = [r + [1] for r in beside_door if not any(streets.dist_to(s[1:3], r) < 1 for s in signed)]
+    rows = [r for r in rows if r + [1] not in homes]
+    tiles = streets.on_walls(by_hand['tiles'], rows + homes)
+    faces = streets.on_fronts(by_hand['faces'], rows + homes)
+    by_hand['curbs'] = streets.off_walls(by_hand['curbs'], ground)
+    keep = [(tuple(w['at']), 6) for w in by_hand['wickets']] + [((g['x'], g['z']), 25) for g in gates] + [(tuple(p), 1.1) for p in beside]
+    keep += [(q, 2.1) for r in by_hand['curbs'] for a, b in r['rows'] for q in ((a[0] + (b[0] - a[0]) * k / 40, a[1] + (b[1] - a[1]) * k / 40) for k in range(41))]
+    keep += [((x, z), .9) for x, z, _ in by_hand['pots']]
+    keep += [((a[0] + (b[0] - a[0]) * k / 12, a[1] + (b[1] - a[1]) * k / 12), 1.3) for f in faces if f.get('deck') or f.get('front') in ('stall', 'claw') for a, b in [f['p']] for k in range(13)]
+    street = {'faces': faces, 'signs': signed, 'tiles': tiles, 'fronts': rows + homes, 'poles': beside, 'wires': wires} | {k: by_hand[k] for k in ('lots', 'curbs', 'wickets', 'sheds', 'lines', 'paint', 'walls', 'temples', 'trees', 'pots', 'props', 'groves', 'bushes')}
+    street['curbs'] = by_hand['curbs'] + streets.kerbside(rows, ground, keep)
+    print('poles moved', sum(a != b for a, b in zip(poles, beside)), 'farthest', round(max(math.dist(a, b) for a, b in zip(poles, beside)), 1), 'kerbside rows', len(street['curbs']))
     print('shops', len(stores), 'signs', len(street['signs']), 'fronts', len(street['fronts']), 'poles', len(poles))
-    data = {'terrain': terrain(), 'campus': [flat(c) for c in campus], 'buildings': buildings, 'roads': roads, 'areas': areas, 'water': water, 'shops': shops, 'gates': gates, 'street': street, 'cafe': cafe}
+    data = {'terrain': terrain(), 'campus': [flat(c) for c in campus], 'buildings': buildings, 'old': old, 'roads': roads, 'areas': areas, 'water': water, 'shops': shops, 'gates': gates, 'street': street, 'cafe': cafe, 'landmarks': landmarks}
+    known = {b[k] for b in buildings if b['on'] for k in ('id', 'name')}
+    assert all(m['of'] in known for m in landmarks['landmarks']), [m['of'] for m in landmarks['landmarks'] if m['of'] not in known]
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')))
     from collections import Counter

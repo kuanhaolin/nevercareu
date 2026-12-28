@@ -28,6 +28,10 @@ export interface Gate {
   pass?: Point[][];
   /** Orange reflector posts, a sluice valve, lamps with two globes. */
   posts?: Point[]; valve?: Point; twins?: Point[];
+  /** Round boulders: x, z, radius. */
+  boulders?: [number, number, number][];
+  /** The name on a stone wall: middle, which way it faces, width, height above the ground. */
+  plaques?: { text: string; sub: string; at: Point; dir: Point; w: number; y: number }[];
   boards?: [number, number, number, number, number, string][];
   /** x, z, 1 for a pine, size. Planted by scene.js, like the groves. */
   trees?: [number, number, 0 | 1, number][]; groves?: { p: Point[]; pine: number }[];
@@ -306,6 +310,17 @@ function roadside(gate: Gate, ground: Site['ground'], solid: Pieces, lights: Pie
   }
 }
 
+/** Dark letters on a pale stone slab. */
+function plaque({ text, sub, at: [x, z], dir: [dx, dz], w, y }: NonNullable<Gate['plaques']>[number], ground: Site['ground']) {
+  const c = document.createElement('canvas'), h = w * 0.24; c.width = 1024; c.height = 246;
+  const g = c.getContext('2d')!; g.fillStyle = '#a7aaaa'; g.fillRect(0, 0, 1024, 246); g.fillStyle = '#25282a'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '700 118px "PingFang TC","Microsoft JhengHei",serif'; g.fillText(text, 512, 98); g.font = '600 46px Georgia,serif'; g.fillText(sub, 512, 196);
+  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map, roughness: 0.75 }));
+  m.position.set(x, ground(x, z) + y, z); m.rotation.y = Math.atan2(dx, dz); m.receiveShadow = true;
+  return m;
+}
+
 /** The stone gateposts with the folded gate, the walls beside them, and what stands on the pavement outside. */
 function gateway(gate: Gate, ground: Site['ground'], solid: Pieces) {
   const run = (line: Point[], step: number, f: (a: Point, b: Point, ya: number, yb: number, i: number) => void) => { const p = alongLine(line, step); for (let i = 1; i < p.length; i++) if (Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]) > 0.05) f(p[i - 1], p[i], ground(...p[i - 1]), ground(...p[i]), i); };
@@ -327,6 +342,7 @@ function gateway(gate: Gate, ground: Site['ground'], solid: Pieces) {
     tube('#d98a1e', 0.13, 0.05, 0); tube('#eda12b', 0.045, 0.75, 0.03);
     for (const up of [0.42, 0.56, 0.7]) tube('#f3f1ea', 0.048, 0.06, up);
   }
+  for (const [x, z, r] of gate.boulders ?? []) solid.add(new THREE.SphereGeometry(r, 14, 10).scale(1, 0.8, 1).translate(x, ground(x, z) + r * 0.55, z), '#a9a69d');
   if (gate.valve) {
     const [x, z] = gate.valve, y = ground(x, z), green = '#7fa23c';
     solid.box('#54585a', 1.5, 0.03, 0.9, x, y + 0.005, z);
@@ -414,7 +430,7 @@ export function buildGates(gates: Gate[], site: Site) {
       solid.add(slab(shrink(p, -0.2), 0.22, shrink(p, 0.3)).translate(0, at.top + 0.5, 0), '#6c655f');
       solid.add(slab(awning, 0.1).translate(0, at.y0 + 3.05, 0), '#cdbf9f');
     }
-    scene.add(solid.mesh(paint), markings(gate, site));
+    scene.add(solid.mesh(paint), markings(gate, site), ...(gate.plaques ?? []).map((q) => plaque(q, site.ground)));
     if (glass.some) scene.add(glass.mesh(glassM));
     if (lights.some) scene.add(lights.mesh(lightM));
   }
