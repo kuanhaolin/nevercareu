@@ -64,9 +64,9 @@ button{cursor:pointer;border:0;background:none;min-height:44px}
 #menu-panel dl{margin:8px 20px 0}
 #menu-panel dt{font-size:14px;line-height:1.4;color:#b9c8cb}
 #menu-panel dd{margin:0 0 10px;line-height:1.45}
-#menu-panel dd span{white-space:nowrap}
-#menu-panel h2+h3{margin-top:0;padding-top:4px;border:0}
+#menu-panel dd span,#menu-panel p span{white-space:nowrap}
 #menu-panel h3+p{margin-top:6px}
+#rent-lanes .row{font-size:16px;font-weight:600}
 #menu-panel a{color:#f7d58f}
 
 /* Compass, on every page */
@@ -81,6 +81,7 @@ button{cursor:pointer;border:0;background:none;min-height:44px}
 #card .in:empty{display:none}
 #card .in b{display:block;padding:4px 16px 2px;font-size:14px;color:#5b6b74}
 #card .in button{padding:4px 16px}
+#card p a{display:inline-block;margin-right:18px;padding:10px 0;font-weight:600;color:var(--ink)}
 #card .act{display:flex;align-items:center;gap:16px}
 #card .site{display:flex;align-items:center;min-height:44px;padding:0 4px;font-weight:600;color:var(--ink)}
 #bar{position:fixed;left:50%;bottom:calc(20px + var(--safe-b));transform:translateX(-50%);display:flex;align-items:center;gap:18px;padding:6px 22px 6px 6px;width:min(600px,calc(100vw - 32px));border-radius:29px;background:#22303a9e}
@@ -106,6 +107,9 @@ button{cursor:pointer;border:0;background:none;min-height:44px}
 #labels button{position:absolute;left:0;top:0;min-height:0;padding:3px 9px;border-radius:9px 9px 9px 0;background:#fff;font:600 15px/20px var(--face);white-space:nowrap;pointer-events:auto;will-change:transform}
 #labels .hot{background:var(--hot);color:#fff}
 #labels .mark{background:var(--ink);color:#fff}
+#labels .lane{background:var(--hot);color:#fff;padding:6px 12px;border-radius:17px}
+#labels .pin{margin-left:-8px;padding:3px 6px;min-width:28px;border-radius:14px;box-shadow:0 0 0 2px var(--hot)}
+#labels .pin.hot{z-index:1;padding:4px 11px}
 #labels .shop{background:var(--sun);pointer-events:none}
 #tip{position:fixed;right:24px;top:calc(80px + var(--safe-t));padding:8px 14px;border-radius:14px;background:#fff;font-size:15px;max-width:300px;pointer-events:none}
 #fwd{position:fixed;right:22px;bottom:calc(104px + var(--safe-b));width:84px;height:84px;border-radius:50%;background:var(--hot);color:#fff;font:600 17px/1.2 var(--face);touch-action:none;user-select:none;-webkit-user-select:none}

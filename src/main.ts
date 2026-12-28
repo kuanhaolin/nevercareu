@@ -45,7 +45,7 @@ function cover(opacity: number, text = '') {
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const menu = $('menu'), panel = $('menu-panel');
 const pages = [...panel.querySelectorAll<HTMLElement>('[data-page]')];
-function openPage(name: string) { for (const p of pages) p.hidden = p.dataset.page !== name; panel.scrollTop = 0; }
+function openPage(name: string) { for (const p of pages) p.hidden = p.dataset.page !== name; panel.scrollTop = 0; current?.rent?.(name === 'rent' && !panel.hidden); }
 function openMenu(open: boolean) { panel.hidden = !open; menu.setAttribute('aria-expanded', String(open)); openPage('home'); }
 const compass = $('north'), needle = compass.querySelector('svg')!;
 let pointed = 0;
@@ -173,9 +173,11 @@ search.onkeydown = (e) => {
 panel.onclick = (e) => {
   const b = (e.target as HTMLElement).closest<HTMLElement>('[data-open],.back');
   if (b) openPage(b.dataset.open ?? 'home');
+  else if ((e.target as HTMLElement).closest('#rent-lanes button')) openMenu(false);
 };
 menu.onclick = () => { closeSearch(); $('list').hidden = true; openMenu(panel.hidden !== false); };
 // On a phone the menu lies over the search results, so only one of them is open at a time.
+$('labels').addEventListener('click', () => openMenu(false));
 for (const box of [search, $('q')]) box.addEventListener('focus', () => openMenu(false));
 
 $('view').addEventListener('pointerdown', () => { if (!results.hidden) closeSearch(); openMenu(false); });

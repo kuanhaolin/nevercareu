@@ -13,6 +13,8 @@ export interface View {
   north(): number;
   /** Swing round until north is up again, keeping the place and the height. */
   faceNorth(): void;
+  /** The rental page of the menu opened or closed. Only a campus has rentals. */
+  rent?(open: boolean): void;
 }
 
 export interface ViewContext {
