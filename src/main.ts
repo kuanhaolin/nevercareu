@@ -85,7 +85,7 @@ async function openTaiwan(arriving = false) {
       taiwan = new TaiwanView(grid, sea, ctx, $('taiwan-labels'), schools, (s) => void openSchool(s));
       taiwan.onDive = (p) => cover(Math.max(0, Math.min(1, (p - 0.6) / 0.34)));
     }
-    document.title = '校園3D地圖';
+    document.title = '中大校園3D地圖';
     place = '';
     if (location.hash.length > 1) location.hash = '';
     show(taiwan, 'taiwan-ui', arriving);
