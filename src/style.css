@@ -67,7 +67,8 @@ button{cursor:pointer;border:0;background:none;min-height:44px}
 #menu-panel dd{margin:0 0 10px;line-height:1.45}
 #menu-panel dd span,#menu-panel p span{white-space:nowrap}
 #menu-panel h3+p{margin-top:6px}
-#rent-lanes .row{font-size:16px;font-weight:600}
+#menu-panel #rent-report p{margin-top:-6px}
+:is(#rent-lanes,#rent-report) .row{font-size:16px;font-weight:600}
 #menu-panel a{color:#f7d58f}
 
 /* Compass, on every page */
@@ -83,6 +84,7 @@ button{cursor:pointer;border:0;background:none;min-height:44px}
 #card p:empty{height:8px;margin:0}
 #card .in b{display:block;padding:4px 16px 2px;font-size:14px;color:#5b6b74}
 #card .in button{padding:4px 16px}
+#card .foot{display:flex;justify-content:space-between}#card .foot button{width:auto}
 #card p a{display:inline-block;margin-right:18px;padding:10px 0;font-weight:600;color:var(--ink)}
 #card .act{display:flex;align-items:center;gap:16px}
 #card .site{display:flex;align-items:center;min-height:44px;padding:0 4px;font-weight:600;color:var(--ink)}
@@ -116,6 +118,33 @@ button{cursor:pointer;border:0;background:none;min-height:44px}
 #tip{position:fixed;right:24px;top:calc(80px + var(--safe-t));padding:8px 14px;border-radius:14px;background:#fff;font-size:15px;max-width:300px;pointer-events:none}
 #fwd{position:fixed;right:22px;bottom:calc(104px + var(--safe-b));width:84px;height:84px;border-radius:50%;background:var(--hot);color:#fff;font:600 17px/1.2 var(--face);touch-action:none;user-select:none;-webkit-user-select:none}
 
+/* Report about a rental. High on the screen on a phone, so that the keyboard does not cover it. */
+#report{width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:16px 18px 14px;border:0;border-radius:18px;background:var(--paper);color:var(--ink);overflow:auto}
+#report::backdrop{background:#13222c80}
+#report .x{position:absolute;right:4px;top:4px;width:44px;font-size:22px}
+#report h2{margin:0 40px 0 0;font:600 21px/1.35 var(--face)}
+#report p{margin:0}
+#report-place{font-size:15px;color:#5b6b74}#report-place:empty{display:none}
+#report form{display:grid;gap:14px;margin-top:14px}
+#report fieldset{margin:0;padding:0;border:0}
+#report legend,#report .field{padding:0;font-size:14px;font-weight:600}
+#report .chips label{display:inline-block;margin:6px 8px 0 0;cursor:pointer}
+#report .chips input{position:absolute;opacity:0;pointer-events:none}
+#report .chips span{display:block;padding:8px 15px;border-radius:20px;background:var(--soft);font-size:15px;line-height:1.5}
+#report .chips :checked+span{background:var(--ink);color:#fff}
+#report .chips :focus-visible+span{outline:3px solid var(--hot);outline-offset:2px}
+#report .field{display:grid;gap:6px}#report .field b{margin-left:3px;color:#b93418}
+#report .field input,#report select,#report textarea{width:100%;padding:10px 12px;border:1px solid #b9c5ca;border-radius:10px;background:#fff;font:400 16px/1.45 var(--face);color:var(--ink);resize:none}
+#report ::placeholder{color:#6f7f87;opacity:1}
+#report .money{display:flex;align-items:center;gap:8px}#report .money input{width:120px}
+#report select{width:auto;padding-right:32px;-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5L6 6l4.5-4.5' fill='none' stroke='%2322303a' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 11px center/11px}
+#report .money i{font-style:normal;font-weight:400;font-size:16px}
+#report .trap{position:absolute;left:-9999px;width:1px;height:1px}
+#report-error{color:#b93418;font-size:15px}#report-error:empty{display:none}
+#report .go{width:100%}#report .go:disabled{opacity:.6}
+#report .fine{font-size:13px;color:#5b6b74;text-align:center}
+#report-done{display:grid;gap:14px;margin-top:16px;font-size:17px;text-align:center}
+
 /* A pale sheet, the colour of the stone, covers the change of place */
 #clouds{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;font:600 20px/1.5 var(--face);background:#e3e6de}
 #clouds.parting{pointer-events:none}
@@ -134,6 +163,7 @@ button{cursor:pointer;border:0;background:none;min-height:44px}
  #card.rent h2{margin-right:118px}#card.rent .act{position:absolute;right:42px;top:5px}#card.rent .go{min-height:38px;padding:0 9px;font-size:14px;border-radius:10px}#card.rent .in{margin-bottom:0;max-height:95px}
 }
 @media(max-width:720px){
+ #report{margin:calc(12px + var(--safe-t)) auto auto}
  .find{left:12px;right:122px;top:calc(12px + var(--safe-t));width:auto}#find{left:118px;right:68px}#menu.campus{width:48px;padding:0;justify-content:center}#menu.campus span{display:none}
  #back{left:12px;top:calc(12px + var(--safe-t));padding:0 14px}#menu{right:12px;top:calc(12px + var(--safe-t));padding:0 14px;gap:9px}#menu-panel{right:12px;top:calc(68px + var(--safe-t));width:min(300px,calc(100vw - 24px));max-height:60dvh}#menu-panel:has([data-page=home]:not([hidden])){width:186px;padding:4px 0}#menu-panel [data-page=home] .row{min-height:44px;padding:4px 16px;font-size:16px}
  #north{right:8px;bottom:calc(14px + var(--safe-b))}#north.campus{top:calc(66px + var(--safe-t))}

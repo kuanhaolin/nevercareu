@@ -48,6 +48,7 @@
     <p><span id="rent-sum"></span>地圖標示<span>可能</span>與實際位置有點誤差。</p>
     <hr>
     <div id="rent-lanes"></div>
+    <div id="rent-report"><hr><button class="row">回報<i>›</i></button><p>租金、資料有錯都可以回報。</p></div>
     <h3>來源</h3>
     <p>資料整理自網路上的公開資訊和路上看到的訊息，可能會有資訊落差。</p>
   </section>
@@ -72,6 +73,28 @@
     <p><a href="https://github.com/kuanhaolin/nevercareu" target="_blank" rel="noopener">nevercareu</a><br>本專案程式碼以 MIT 授權條款釋出。</p>
   </section>
 </div>
+
+<dialog id="report" aria-labelledby="report-title">
+  <button class="x" data-close aria-label="關閉">×</button>
+  <h2 id="report-title">回報</h2>
+  <p id="report-place"></p>
+  <form novalidate>
+    <label class="field" id="report-where"><span>地址<b aria-hidden="true">*</b></span><input name="where" required autocomplete="off" maxlength="60" placeholder="例如中央路100號"></label>
+    <fieldset class="chips"><legend>你要回報什麼</legend>
+      <label><input type="radio" name="kind" value="租金" checked><span>租金</span></label><label><input type="radio" name="kind" value="資料有錯"><span>資料有錯</span></label><label><input type="radio" name="kind" value="我是房東"><span>我是房東</span></label>
+    </fieldset>
+    <fieldset class="chips" data-for="租金"><legend>房型</legend>
+      <label><input type="radio" name="room" value="套房" checked><span>套房</span></label><label><input type="radio" name="room" value="雅房"><span>雅房</span></label><label><input type="radio" name="room" value="其他"><span>其他</span></label>
+    </fieldset>
+    <div class="field" data-for="租金"><label for="report-rent">租金<b aria-hidden="true">*</b></label><span class="money"><select name="per" aria-label="多久付一次"><option>每月</option><option>半年</option><option>每年</option></select><input id="report-rent" name="rent" required inputmode="numeric" autocomplete="off" maxlength="9"><i>元</i></span></div>
+    <label class="field"><span>補充<b aria-hidden="true" data-for="資料有錯 我是房東">*</b></span><textarea name="note" rows="2" maxlength="500"></textarea></label>
+    <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p id="report-error" role="alert"></p>
+    <button id="report-send" class="go">送出</button>
+    <p class="fine">會先看過才放上網站</p>
+  </form>
+  <div id="report-done" hidden><p>已提交，謝謝 : )</p><button class="go" data-close>關閉</button></div>
+</dialog>
 
 <div id="clouds"><div><i id="spin" aria-hidden="true"></i><p id="cloud-text" role="status">正在展開台灣…</p><button id="retry" class="go" hidden>再試一次</button><button id="go-home" hidden>回台灣</button></div></div>
 </div>

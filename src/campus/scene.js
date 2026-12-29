@@ -7,6 +7,7 @@ import {propStops} from './outskirts';
 import {Batch,buildLandmarks,dress,landmarkFloor,landmarkStops,reach} from './landmarks';
 import {describe,matches} from './places';
 import {describeUnit,matchesUnit,officeOf,placeOf,unitsIn} from './units';
+import {closeReport,openReport} from './report';
 
 /* Campus scene, carried over from the first prototype. It builds the whole place from data,
    pausing between heavy steps so the screen that is showing meanwhile stays smooth. */
@@ -397,6 +398,7 @@ for(const p of lanes){const e=document.createElement('button');e.textContent=p.n
  for(const h of p.lane.homes){if(!h.at)continue;const q=h.from??nearLane(p.lane,h.at),d=Math.hypot(h.at[0]-q[0],h.at[1]-q[1]),b=document.createElement('button'),pin={n:h.name||addr(p.lane,h),x:h.at[0],z:h.at[1],y:hAt(h.at[0],h.at[1])+5,stand:[mix(q[0],h.at[0],.2),mix(q[1],h.at[1],.2)],into:[(h.at[0]-q[0])/d,(h.at[1]-q[1])/d],pr:0,lane:p.lane,pin:h,e:b,on:false};
   b.textContent=plate(h);b.className='pin';b.title=`${h.name} ${h.no}`.trim();b.setAttribute('aria-label',b.title);b.onclick=()=>pickHome(h);$('labels').append(b);pin.w=b.offsetWidth||30;b.style.display='none';p.pins.push(pin)}}
 $('rent-sum').textContent=`目前約 ${lanes.reduce((n,p)=>n+countOf(p.lane),0)} 間，點巷子看有哪些。`;$('rent-lanes').replaceChildren(...lanes.map(p=>{const e=row(p.lane.name,`${countOf(p.lane)} 間 ›`,()=>pickLane(p));e.className='row';return e}));
+$('rent-report').querySelector('button').onclick=()=>openReport();
 function startRent(){if(mode!=='air')setMode('air');renting=true;lane=null;card.hidden=true;$('list').hidden=true;light([]);makeRoom();only(lanes);if(!lanes.length)return;
  const X=lanes.map(p=>p.x),Z=lanes.map(p=>p.z),lo=[Math.min(...X),Math.min(...Z)],hi=[Math.max(...X),Math.max(...Z)],x=(lo[0]+hi[0])/2,z=(lo[1]+hi[1])/2;flyTo(x,z,hAt(x,z),Math.max(520,Math.hypot(hi[0]-lo[0],hi[1]-lo[1])*.9+160))}
 function endRent(){if(!renting)return;renting=false;lane=null;only(places)}
@@ -415,7 +417,7 @@ function pickLane(p){if(!renting)startRent();lane=p;const l=p.lane;show(p,l.name
 function showPins(p,h){for(const q of p.pins){q.hot=q.pin===h;q.e.classList.toggle('hot',q.hot);q.e.textContent=q.hot?q.n:plate(q.pin);q.e.style.display='';q.w=q.e.offsetWidth||30}only([...[...p.pins].sort((a,b)=>!!b.hot-!!a.hot),...lanes.filter(q=>q!==p)])}
 function pickHome(h){const p=lane,l=p.lane,pin=p.pins.find(q=>q.pin===h);light([]);paintLane(l);if(pin){paintHome(pin);flyTo(pin.x,pin.z,pin.y,95,[-pin.into[0],-pin.into[1]])}showPins(p,h);cur={p:pin??p,go:h.name?`${h.name}在${addr(l,h)}`:pin?pin.n:`${homeName(h)}在這條巷子裡`};part('h2').textContent=homeName(h);
  const tel=h.tel.map(n=>Object.assign(document.createElement('a'),{href:`tel:${n.replace(/-/g,'')}`,textContent:n}));
- part('p').replaceChildren(h.name?`${addr(l,h)}\n`:'',`${h.host}${tel.length?'\n':''}`,...tel,h.old?'\n資料較舊，請先打電話確認':'',pin?'':'\n還沒確認是哪一棟');part('.in').replaceChildren(row('‹ 返回','',()=>pickLane(p)));makeRoom()}
+ part('p').replaceChildren(h.name?`${addr(l,h)}\n`:'',`${h.host}${tel.length?'\n':''}`,...tel,h.old?'\n資料較舊，請先打電話確認':'',pin?'':'\n還沒確認是哪一棟');const foot=document.createElement('div');foot.className='foot';foot.append(row('‹ 返回','',()=>pickLane(p)));foot.append(row('回報租金 ›','',()=>openReport([addr(l,h),h.name].filter(Boolean).join('・'),[addr(l,h),h.name,h.host].filter(Boolean).join(' '))));part('.in').replaceChildren(foot);makeRoom()}
 
 /* ---------- compass ---------- */
 const north=()=>mode==='walk'?W.yaw:Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z);
@@ -426,7 +428,7 @@ const ui=document.getElementById('campus-ui');let keep=[],n=0;setTime(hour);
 return {scene:S,camera:cam,
  enter(arriving){live=true;R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.shadowMap.autoUpdate=false;setTime(hour);if(mode!=='air')setMode('air');ctl.enabled=true;ctl.autoRotate=!calm;
   ctl.target.set(70,hAt(70,0),5);const end=V3(610,300,440);cam.position.copy(end);if(arriving&&!calm){cam.position.set(420,1150,560);fly={a:cam.position.clone(),b:end,c:ctl.target.clone(),d:ctl.target.clone(),t:0,s:2.4}}},
- leave(){live=false;ctl.enabled=false;fly=null;for(const k in keys)keys[k]=false;fwd=false;$('list').hidden=true;$('card').hidden=true;endRent();light([]);rise=risen=0;cam.clearViewOffset()},
+ leave(){live=false;ctl.enabled=false;fly=null;for(const k in keys)keys[k]=false;fwd=false;$('list').hidden=true;$('card').hidden=true;closeReport();endRent();light([]);rise=risen=0;cam.clearViewOffset()},
  resize(w,h){keep=['#find','#bar','#back','#north','#menu'].map(q=>document.querySelector(q).getBoundingClientRect());cam.clearViewOffset();risen=0;makeRoom();cam.aspect=w/h;cam.fov=cam.aspect<.8?60:46;cam.updateProjectionMatrix()},
  rent(open){if(open)startRent();else if(!lane)endRent()},
  north,faceNorth(){ctl.autoRotate=false;fly=null;spin=true},
