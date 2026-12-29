@@ -8,6 +8,7 @@ import {Batch,buildLandmarks,dress,landmarkFloor,landmarkStops,reach} from './la
 import {describe,matches} from './places';
 import {describeUnit,matchesUnit,officeOf,placeOf,unitsIn} from './units';
 import {closeReport,openReport} from './report';
+import {makeWheel} from './wheel';
 
 /* Campus scene, carried over from the first prototype. It builds the whole place from data,
    pausing between heavy steps so the screen that is showing meanwhile stays smooth. */
@@ -413,6 +414,9 @@ $('rent-sum').textContent=`目前約 ${sets.rent.reduce((n,p)=>n+countOf(p.lane)
 const laneRow=p=>{const e=row(p.lane.name,`${countOf(p.lane)} ${p.lane.what?'家':'間'} ›`,()=>pickLane(p));e.className='row';return e};$('rent-lanes').replaceChildren(...sets.rent.map(laneRow));
 $('food-lanes').replaceChildren(...['吃的','商店'].flatMap(k=>[Object.assign(document.createElement('h3'),{textContent:k}),...sets.food.filter(p=>p.lane.what===k).map(laneRow)]));
 $('rent-report').querySelector('button').onclick=()=>openReport();
+/* What to eat: the wheel knows every place to eat, and leads to the door of the one that comes up. */
+const meals=sets.food.filter(p=>p.lane.what==='吃的').flatMap(p=>p.lane.homes.map(h=>{const pin=p.pins.find(q=>q.pin===h);return{name:h.name,kind:h.kind,street:p.lane.name,x:pin.x,z:pin.z,go(){cur={p:pin,go:`${h.name}在${p.lane.name}`};part('.go').click()}}}));
+const wheel=meals.length&&D.food.wheel?makeWheel(meals,D.food.wheel,calm):null;$('food-wheel').hidden=!wheel;$('food-wheel').onclick=()=>wheel.open();
 function startBrowse(what){if(mode!=='air')setMode('air');browse=what;lanes=sets[what];lane=null;card.hidden=true;$('list').hidden=true;light([]);makeRoom();only(lanes);if(!lanes.length)return;
  const X=lanes.map(p=>p.x),Z=lanes.map(p=>p.z),lo=[Math.min(...X),Math.min(...Z)],hi=[Math.max(...X),Math.max(...Z)],x=(lo[0]+hi[0])/2,z=(lo[1]+hi[1])/2;flyTo(x,z,hAt(x,z),Math.max(520,Math.hypot(hi[0]-lo[0],hi[1]-lo[1])*.9+160))}
 function endBrowse(){if(!browse)return;browse='';lane=null;only(places)}
@@ -452,7 +456,7 @@ const ui=document.getElementById('campus-ui');let keep=[],n=0;setTime(hour);
 return {scene:S,camera:cam,
  enter(arriving){live=true;R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.shadowMap.autoUpdate=false;setTime(hour);if(mode!=='air')setMode('air');ctl.enabled=true;ctl.autoRotate=!calm;
   ctl.target.set(70,hAt(70,0),5);const end=V3(610,300,440);cam.position.copy(end);if(arriving&&!calm){cam.position.set(420,1150,560);fly={a:cam.position.clone(),b:end,c:ctl.target.clone(),d:ctl.target.clone(),t:0,s:2.4}}},
- leave(){live=false;ctl.enabled=false;fly=null;for(const k in keys)keys[k]=false;pace('');$('list').hidden=true;$('card').hidden=true;closeReport();endBrowse();light([]);rise=risen=0;cam.clearViewOffset()},
+ leave(){live=false;ctl.enabled=false;fly=null;for(const k in keys)keys[k]=false;pace('');$('list').hidden=true;$('card').hidden=true;closeReport();wheel?.close();endBrowse();light([]);rise=risen=0;cam.clearViewOffset()},
  resize(w,h){keep=['#find','#bar','#back','#north','#menu'].map(q=>document.querySelector(q).getBoundingClientRect());cam.clearViewOffset();risen=0;makeRoom();cam.aspect=w/h;cam.fov=cam.aspect<.8?60:46;cam.updateProjectionMatrix()},
  browse(what){if(what)startBrowse(what);else if(!lane)endBrowse()},
  north,faceNorth(){ctl.autoRotate=false;fly=null;spin=true},

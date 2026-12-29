@@ -175,7 +175,7 @@ search.onkeydown = (e) => {
 panel.onclick = (e) => {
   const b = (e.target as HTMLElement).closest<HTMLElement>('[data-open],.back');
   if (b) openPage(b.dataset.open ?? 'home');
-  else if ((e.target as HTMLElement).closest('#rent-lanes button,#food-lanes button')) openMenu(false);
+  else if ((e.target as HTMLElement).closest('#rent-lanes button,#food-lanes button,#food-wheel')) openMenu(false);
 };
 menu.onclick = () => { closeSearch(); $('list').hidden = true; openMenu(panel.hidden !== false); };
 // On a phone the menu lies over the search results, so only one of them is open at a time.

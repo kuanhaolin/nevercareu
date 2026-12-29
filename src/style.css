@@ -71,7 +71,7 @@ button{cursor:pointer;border:0;background:none;min-height:44px}
 #menu-panel h3+p{margin-top:6px}
 #menu-panel .note{color:#ffc84a;font-weight:600}
 #menu-panel #rent-report p{margin-top:-6px}
-:is(#rent-lanes,#food-lanes,#rent-report) .row{font-size:16px;font-weight:600}
+:is(#rent-lanes,#food-lanes,#rent-report) .row,#food-wheel{font-size:16px;font-weight:600}
 #menu-panel a{color:#f7d58f}
 
 /* Compass, on every page */
@@ -129,20 +129,20 @@ button{cursor:pointer;border:0;background:none;min-height:44px}
 #fwd .on{background:var(--hot);color:#fff}
 
 /* Report about a rental. High on the screen on a phone, so that the keyboard does not cover it. */
-#report{width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:16px 18px 14px;border:0;border-radius:18px;background:var(--paper);color:var(--ink);overflow:auto}
-#report::backdrop{background:#13222c80}
-#report .x{position:absolute;right:4px;top:4px;width:44px;font-size:22px}
-#report h2{margin:0 40px 0 0;font:600 21px/1.35 var(--face)}
+#report,#wheel{width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:16px 18px 14px;border:0;border-radius:18px;background:var(--paper);color:var(--ink);overflow:auto}
+:is(#report,#wheel)::backdrop{background:#13222c80}
+:is(#report,#wheel) .x{position:absolute;right:4px;top:4px;width:44px;font-size:22px}
+:is(#report,#wheel) h2{margin:0 40px 0 0;font:600 21px/1.35 var(--face)}
 #report p{margin:0}
 #report-place{font-size:15px;color:#5b6b74}#report-place:empty{display:none}
 #report form{display:grid;gap:14px;margin-top:14px}
-#report fieldset{margin:0;padding:0;border:0}
-#report legend,#report .field{padding:0;font-size:14px;font-weight:600}
-#report .chips label{display:inline-block;margin:6px 8px 0 0;cursor:pointer}
-#report .chips input{position:absolute;opacity:0;pointer-events:none}
-#report .chips span{display:block;padding:8px 15px;border-radius:20px;background:var(--soft);font-size:15px;line-height:1.5}
-#report .chips :checked+span{background:var(--ink);color:#fff}
-#report .chips :focus-visible+span{outline:3px solid var(--hot);outline-offset:2px}
+:is(#report,#wheel) fieldset{margin:0;padding:0;border:0}
+#report legend,#wheel legend,#report .field{padding:0;font-size:14px;font-weight:600}
+:is(#report,#wheel) .chips label{display:inline-block;margin:6px 8px 0 0;cursor:pointer}
+:is(#report,#wheel) .chips input{position:absolute;opacity:0;pointer-events:none}
+:is(#report,#wheel) .chips span{display:block;padding:8px 15px;border-radius:20px;background:var(--soft);font-size:15px;line-height:1.5}
+:is(#report,#wheel) .chips :checked+span{background:var(--ink);color:#fff}
+:is(#report,#wheel) .chips :focus-visible+span{outline:3px solid var(--hot);outline-offset:2px}
 #report .field{display:grid;gap:6px}#report .field b{margin-left:3px;color:#b93418}
 #report .field input,#report select,#report textarea{width:100%;padding:10px 12px;border:1px solid #b9c5ca;border-radius:10px;background:#fff;font:400 16px/1.45 var(--face);color:var(--ink);resize:none}
 #report ::placeholder{color:#6f7f87;opacity:1}
@@ -154,6 +154,37 @@ button{cursor:pointer;border:0;background:none;min-height:44px}
 #report .go{width:100%}#report .go:disabled{opacity:.6}
 #report .fine{font-size:13px;color:#5b6b74;text-align:center}
 #report-done{display:grid;gap:14px;margin-top:16px;font-size:17px;text-align:center}
+
+/* What to eat: a big plate that turns, with small ones on it. --d is how wide it is; everything on it goes by that. */
+#wheel legend{font-weight:400;color:#5b6b74}
+#wheel .chips label{margin:6px 6px 0 0}#wheel .chips span{padding:6px 12px;transition:background .12s}
+#wheel .chips:disabled{opacity:.55}#wheel .chips:disabled label{cursor:default}
+#wheel-table{--d:min(320px,100vw - 60px,max(236px,100dvh - 398px));position:relative;width:var(--d);height:var(--d);margin:48px auto 0}#wheel{overflow-x:hidden}
+#wheel .rim{height:100%;padding:5.5%;border-radius:50%;overflow:hidden;background:linear-gradient(155deg,#fff,#e3e9ea);box-shadow:0 0 0 1px #22303a1f,0 5px 16px #22303a33}
+#wheel .tray{position:relative;height:100%;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #22303a1a,inset 0 2px 7px #22303a2b;will-change:transform}
+#wheel .seat{position:absolute;left:50%;top:50%;width:0;height:0}
+#wheel .seat div{position:relative;will-change:transform}
+#wheel .seat svg{position:absolute;left:calc(var(--d)*-.09);top:calc(var(--d)*-.14);width:calc(var(--d)*.18);height:calc(var(--d)*.18);transform-origin:50% 88%;overflow:visible;filter:drop-shadow(0 1px 1.5px #22303a40);transition:transform .25s cubic-bezier(.2,1.6,.5,1)}
+#wheel .seat span{position:absolute;left:calc(var(--d)*-.1425);top:calc(var(--d)*.049);width:calc(var(--d)*.285);max-height:2.4em;overflow:hidden;font:600 clamp(10.5px,var(--d)*.0405,13px)/1.2 var(--face);text-align:center;text-wrap:balance;white-space:pre-line;transition:opacity .2s}
+#wheel .hit .seat:not(.win) :is(svg,span){opacity:.4}#wheel .win svg{transform:scale(1.2)}
+#wheel .cutlery{position:absolute;left:calc(50% - 30px);top:calc(var(--d)*.075 - 66px);width:60px;height:66px;overflow:visible;fill:#22303a;pointer-events:none;filter:drop-shadow(0 1px 1.5px #22303a4d);transition:transform .25s cubic-bezier(.3,1.5,.6,1)}
+#wheel .cutlery .steel{fill:#93a1a9}
+#wheel .hit .cutlery{transform:translateY(calc(var(--d)*.04))}
+#wheel-turn{position:absolute;left:41.2%;top:41.2%;width:17.6%;height:17.6%;min-height:0;padding:0;border-radius:50%;background:var(--hot);color:#fff;font:600 21px/1 var(--face);white-space:pre-line;box-shadow:0 0 0 3px #fff,0 2px 7px 2px #13222c38;transition:background .12s}
+#wheel-turn:hover{background:#cf4323}#wheel-turn:active{transform:scale(.96)}#wheel-turn:disabled{background:#a93a20;cursor:default}
+#wheel .hit #wheel-turn{font-size:13px;line-height:1.2}
+#wheel-won{display:flex;flex-direction:column;justify-content:center;min-height:106px;text-align:center;line-height:1.35}#wheel-won.hit{min-height:58px;padding-top:4px}
+#wheel-won b{font-weight:400;font-size:15px;color:#5b6b74}#wheel-won.hit b{font:600 22px/1.3 var(--face);color:var(--ink)}#wheel-won span{font-size:15px;color:#5b6b74}
+#wheel-acts{display:flex;gap:8px;margin-top:4px}
+#wheel-acts>*{flex:1;display:grid;place-items:center;min-height:44px;border-radius:12px;background:var(--soft);color:var(--ink);font:600 16px/1.2 var(--face);text-decoration:none}
+#wheel-acts button{background:var(--ink);color:#fff}
+@media(max-width:374px){#wheel{padding:14px 14px 12px}#wheel-table{--d:min(320px,100vw - 52px,max(236px,100dvh - 378px))}#wheel .chips label{margin:5px 5px 0 0}#wheel .chips span{padding:5px 10px}}
+/* A phone on its side: the table stands beside the choices. */
+@media(max-height:500px) and (min-width:600px){
+ #wheel{width:min(700px,calc(100vw - 24px));padding:12px 16px}#wheel[open]{display:grid;grid-template-columns:1fr auto;column-gap:22px;align-content:start}
+ #wheel>*{grid-column:1}#wheel-table{--d:min(300px,100dvh - 94px);grid-area:1/2/span 5;margin:44px 8px 0 0}#wheel .chips span{padding:4px 11px}
+ #wheel-won{min-height:102px}#wheel-won.hit{min-height:54px}
+}
 
 /* A pale sheet, the colour of the stone, covers the change of place */
 #clouds{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;font:600 20px/1.5 var(--face);background:#e3e6de}
@@ -173,7 +204,7 @@ button{cursor:pointer;border:0;background:none;min-height:44px}
  #card.rent h2{margin-right:118px}#card.bare h2{margin-bottom:12px}#card.rent .act{position:absolute;right:42px;top:5px}#card.rent .go{min-height:38px;padding:0 9px;font-size:14px;border-radius:10px}#card.rent .in{margin-bottom:0;max-height:95px}
 }
 @media(max-width:720px){
- #report{margin:calc(12px + var(--safe-t)) auto auto}
+ #report,#wheel{margin:calc(12px + var(--safe-t)) auto auto}
  .find{left:12px;right:122px;top:calc(12px + var(--safe-t));width:auto}#find{left:118px;right:68px}#menu.campus{width:48px;padding:0;justify-content:center}#menu.campus span{display:none}
  #back{left:12px;top:calc(12px + var(--safe-t));padding:0 14px}#menu{right:12px;top:calc(12px + var(--safe-t));padding:0 14px;gap:9px}#menu-panel{right:12px;top:calc(68px + var(--safe-t));width:min(300px,calc(100vw - 24px));max-height:60dvh}#menu-panel:has([data-page=home]:not([hidden])){width:186px;padding:4px 0}#menu-panel [data-page=home] .row{min-height:44px;padding:4px 16px;font-size:16px}
  #north{right:8px;bottom:calc(14px + var(--safe-b))}#north.campus{top:calc(66px + var(--safe-t))}

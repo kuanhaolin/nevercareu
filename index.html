@@ -60,6 +60,7 @@
   <section data-page="food" hidden>
     <button class="row back">‹ 選單</button>
     <h2>店家</h2>
+    <button class="row" id="food-wheel">選擇障礙<i>抽一下 ›</i></button>
     <div id="food-lanes"></div>
   </section>
   <section data-page="about" hidden>
@@ -99,6 +100,22 @@
     <p class="fine">會先看過才放上網站</p>
   </form>
   <div id="report-done" hidden><p>已提交，謝謝 : )</p><button class="go" data-close>關閉</button></div>
+</dialog>
+
+<dialog id="wheel" aria-labelledby="wheel-title">
+  <button class="x" data-close aria-label="關閉">×</button>
+  <h2 id="wheel-title">選擇障礙</h2>
+  <fieldset class="chips" id="wheel-kinds"><legend>不選就是隨機（不含飲料甜點）</legend></fieldset>
+  <div id="wheel-table">
+    <div class="rim"><div class="tray"></div></div>
+    <button id="wheel-turn">抽</button>
+    <svg class="cutlery" viewBox="0 0 60 66" aria-hidden="true">
+      <g transform="rotate(-4 17 4)"><path class="steel" d="M15.4 30h3.2l.5 8c4 .8 5.4 3.4 5.4 7v14.5a1.2 1.2 0 0 1-2.4 0V48h-1.7v11.5a1.2 1.2 0 0 1-2.4 0V48h-2v11.5a1.2 1.2 0 0 1-2.4 0V48h-1.7v11.5a1.2 1.2 0 0 1-2.4 0V45c0-3.6 1.4-6.2 5.4-7z"/><rect x="14" y="1" width="6" height="31" rx="3"/></g>
+      <g transform="rotate(4 43 4)"><path class="steel" d="M40.5 30h5.5c2.8 9 2.6 19-.5 29.5-.6 2-5 1.5-5-1z"/><rect x="40" y="1" width="6" height="31" rx="3"/></g>
+    </svg>
+  </div>
+  <div id="wheel-won" role="status"><b id="wheel-name"></b><span id="wheel-kind"></span></div>
+  <div id="wheel-acts" hidden><button>走到這裡</button><a target="_blank" rel="noopener">查營業時間</a></div>
 </dialog>
 
 <div id="clouds"><div><i id="spin" aria-hidden="true"></i><p id="cloud-text" role="status">正在展開台灣…</p><button id="retry" class="go" hidden>再試一次</button><button id="go-home" hidden>回台灣</button></div></div>
