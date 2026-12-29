@@ -28,7 +28,10 @@
   <div id="find" class="find"><label class="glass pill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="q" type="search" placeholder="搜尋系院、代號" aria-label="搜尋系院、代號" autocomplete="off"><kbd>/</kbd></label><div id="list" class="glass panel" hidden></div></div>
   <div id="card" class="sheet" hidden><h2></h2><p></p><div class="in"></div><div class="act"><button class="go">走到這裡</button><a class="site" target="_blank" rel="noopener" hidden>官網</a></div><button class="x" aria-label="關閉">×</button></div>
   <div id="tip" hidden></div>
-  <button id="fwd" hidden>往前走</button>
+  <div id="fwd" class="glass" hidden>
+    <button data-pace="run" aria-label="往前跑"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l7-7 7 7M5 19l7-7 7 7"/></svg>跑</button>
+    <button data-pace="walk" aria-label="往前走"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15.5l7-7 7 7"/></svg>走</button>
+  </div>
   <div id="bar" class="glass"><div class="seg"><button id="air" aria-pressed="true">俯瞰</button><button id="walk" aria-pressed="false">第三視角</button></div><label><span id="clock">15:36</span><input id="time" type="range" min="5" max="23" step="0.05" value="15.6" aria-label="時間"></label></div>
 </div>
 
@@ -38,7 +41,7 @@
 <div id="menu-panel" class="glass panel" hidden>
   <section data-page="home">
     <button class="row" data-open="rent">租屋<i>›</i></button>
-    <button class="row" data-open="food">美食<i>›</i></button>
+    <button class="row" data-open="food">店家<i>›</i></button>
     <button class="row" data-open="about">關於這個網站<i>›</i></button>
   </section>
   <section data-page="rent" hidden>
@@ -56,8 +59,8 @@
   </section>
   <section data-page="food" hidden>
     <button class="row back">‹ 選單</button>
-    <h2>美食</h2>
-    <p>內容準備中</p>
+    <h2>店家</h2>
+    <div id="food-lanes"></div>
   </section>
   <section data-page="about" hidden>
     <button class="row back">‹ 選單</button>

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { alongLine, inRing, Pieces, type Point, type Site } from './gates';
+import { names } from './landmarks';
 
 /* What stands along the outer edge of the campus: the water tower, the dishes and masts of the
    weather and radio stations, a mirror at the bend and wild bushes. Data in data/ncu/around.json, in metres. */
@@ -21,6 +22,8 @@ export type Prop =
   | { kind: 'hut'; at: Point; s: [number, number, number]; turn?: number; c: string; roof: string }
   /** The gate of a housing estate: pillars, beams between them and a small tower at the end. */
   | { kind: 'arch'; p: Point[]; h: number; c: string }
+  /** The gate of a temple across a road, between two pillars, open up to h; the words on its two boards are read from the south. */
+  | { kind: 'paifang'; p: [Point, Point]; h: number; text: [string, string] }
   /** A traffic light on an arm over the road, or one amber lamp on the post. */
   | { kind: 'signal'; at: Point; dir: Point; reach: number };
 
@@ -30,6 +33,7 @@ const WHITE = '#e9e9e4';
 /** Things a walker bumps into: [x, z, radius]. */
 export const propStops = (props: Prop[]): [number, number, number][] => props.flatMap((p): [number, number, number][] => {
   if (p.kind === 'aerials') return [];
+  if (p.kind === 'paifang') return p.p.map(([x, z]) => [x, z, 0.7]);
   if (p.kind === 'palms' || p.kind === 'arch') return p.p.map(([x, z], i) => [x, z, p.kind === 'palms' ? 0.35 : i === p.p.length - 1 ? 1.6 : 0.8]);
   const s = p.kind === 'water' ? 2.7 : p.kind === 'lookout' ? p.r + 0.6 : p.kind === 'mast' ? 1.2 : p.kind === 'dish' || p.kind === 'radome' ? (p.base ? Math.max(p.base[0], p.base[1]) / 2 : 1) : p.kind === 'box' || p.kind === 'hut' ? Math.max(p.s[0], p.s[2]) / 2 : 0.3;
   return [[...p.at, s]];
@@ -63,7 +67,7 @@ function dish(p: Pieces, x: number, y: number, z: number, r: number, aim: number
 }
 
 function draw(q: Prop, p: Pieces, ground: Site['ground']) {
-  if (q.kind === 'aerials' || q.kind === 'palms') return;
+  if (q.kind === 'aerials' || q.kind === 'palms' || q.kind === 'paifang') return;
   if (q.kind === 'arch') {
     const base = Math.max(...q.p.map((a) => ground(...a))), end = q.p.length - 1;
     q.p.forEach(([x, z], i) => {
@@ -153,6 +157,50 @@ function palm(h: number) {
   return p.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }));
 }
 
+/** A roof of round tiles from x0 to x1 with its lowest edge at y: it sags in the middle and its corners sweep up. */
+function tiled(p: Pieces, x0: number, x1: number, y: number, h: number, d: number) {
+  const n = Math.max(8, Math.round((x1 - x0) / 0.26)), mid = (x0 + x1) / 2, half = (x1 - x0) / 2, lift = (t: number) => 0.5 * Math.abs(t) ** 3;
+  const eave = (t: number, s: number) => [mid + half * t, y + lift(t), s * d / 2], hip = (t: number, s: number) => [mid + half * t * 0.94, y + h * 0.42 + lift(t) * 0.7, s * d * 0.23], ridge = (t: number) => [mid + half * t * 0.86, y + h + lift(t) * 0.6, 0];
+  const face = (c: string, ...q: number[][]) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([q[0], q[1], q[2], q[0], q[2], q[3]].flat(), 3)); g.computeVertexNormals(); g.setAttribute('uv', new THREE.Float32BufferAttribute(12, 2)); p.add(g, c); };
+  for (let i = 0; i < n; i++) for (const s of [1, -1]) {
+    const a = -1 + (2 * i) / n, b = -1 + (2 * (i + 1)) / n, [l, r] = s > 0 ? [a, b] : [b, a], c = i % 2 ? '#a8432a' : '#cf6238';
+    face(c, eave(l, s), eave(r, s), hip(r, s), hip(l, s)); face(c, hip(l, s), hip(r, s), ridge(r), ridge(l));
+    face('#8a3a26', eave(r, -s), eave(l, -s), eave(l, 0), eave(r, 0)); face('#7c2f22', eave(l, 0), eave(r, 0), eave(r, s), eave(l, s));
+    const low = (t: number) => { const [u, v, w] = eave(t, s); return [u, v - 0.13, w]; }; face('#d9a24a', low(l), low(r), eave(r, s), eave(l, s));
+  }
+  for (const t of [-1, 1]) {
+    const [u, w] = ridge(t), end = t * 0.75, side = [eave(t, 1), ridge(t), eave(t, -1)]; face('#8a3a26', ...(t > 0 ? [side[0], side[2], side[1], side[1]] : [side[2], side[0], side[1], side[1]]));
+    p.limb('#b04a2c', v(u - t * 0.5, w + 0.08, 0), v(u + end * 0.5, w + 0.36, 0), 0.13, 0.09); p.limb('#d8703f', v(u + end * 0.5, w + 0.36, 0), v(u + end * 0.8, w + 0.95, 0), 0.09, 0.03);
+    for (const s of [1, -1]) { const [a, b, c] = eave(t, s), [e, f, g] = ridge(t); p.limb('#b04a2c', v(e, f, g), v(a, b + 0.08, c), 0.09, 0.09); p.limb('#d8703f', v(a, b + 0.08, c), v(a + t * 0.32, b + 0.5, c + s * 0.12), 0.09, 0.03); }
+  }
+  p.limb('#b04a2c', v(ridge(-1)[0], y + h + 0.12, 0), v(ridge(1)[0], y + h + 0.12, 0), 0.13, 0.13);
+}
+
+/** The painted gate itself, w between its pillars, looking to +z. */
+function paifang(w: number, h: number) {
+  const p = new Pieces(), side = w / 2, red = '#c24a47', gay = ['#2f8f86', '#e2b93a', '#c9403a', '#3f6fa9', '#e58a3a'];
+  for (const s of [-1, 1]) {
+    p.box('#a8a49a', 1.05, 0.9, 1.05, s * side, -0.4, 0); p.add(new THREE.CylinderGeometry(0.34, 0.38, h - 0.4, 16).translate(s * side, 0.45 + (h - 0.4) / 2, 0), red);
+    p.box('#d8a63f', 0.86, 0.16, 0.86, s * side, h - 0.18, 0); p.box('#3f6fa9', 0.4, 1.3, 0.5, s * side, h, 0);
+    // Between the lower beam and the big roof.
+    p.box(red, 0.34, 2, 0.4, s * w * 0.25, h + 0.6, 0); p.box('#d8a63f', 0.44, 0.14, 0.5, s * w * 0.25, h + 1.1, 0);
+  }
+  p.box('#58a7a3', w + 1.9, 0.62, 0.42, 0, h, 0); p.box('#e2b93a', w + 1.95, 0.07, 0.46, 0, h + 0.6, 0); p.box('#e2b93a', w + 1.95, 0.07, 0.46, 0, h - 0.05, 0);
+  p.box('#c4e6dc', w * 0.44, 0.5, 0.45, 0, h + 0.06, 0);
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) p.box(gay[(i * 2 + 3) % 5], 0.62, 0.42, 0.46, s * (w * 0.29 + i * 0.75), h + 0.1, 0);
+  p.box('#e9e4d6', w * 0.46, 0.56, 0.3, 0, h + 0.74, 0); p.box('#2f8f86', w * 0.5, 0.4, 0.44, 0, h + 1.4, 0); p.box('#e2b93a', w * 0.5, 0.06, 0.48, 0, h + 1.8, 0);
+  for (let i = 0; i < 9; i++) p.box(gay[i % 5], w * 0.04, 0.28, 0.48, (i - 4) * w * 0.054, h + 1.46, 0);
+  // Brackets under the roofs.
+  for (let i = 0; i < 9; i++) p.taper(gay[(i + 2) % 5], [0.2, 0.4], [0.34, 1.3], 0.42, (i - 4) * w * 0.066, h + 1.88, 0);
+  for (const s of [-1, 1]) for (let i = 0; i < 4; i++) p.taper(gay[(i + 1) % 5], [0.2, 0.4], [0.32, 1.1], 0.4, s * (w * 0.33 + i * 0.6), h + 0.68, 0);
+  tiled(p, -w * 0.36, w * 0.36, h + 2.3, 1.05, 2.5); for (const s of [-1, 1]) tiled(p, s * w * 0.47 - 1.35, s * w * 0.47 + 1.35, h + 1.1, 0.75, 2.1);
+  // Two dragons and a lotus on the ridge.
+  const top = h + 3.5;
+  for (const s of [-1, 1]) { p.limb('#2f8f86', v(s * w * 0.24, top, 0), v(s * w * 0.18, top + 0.55, 0), 0.1, 0.12); p.limb('#e2b93a', v(s * w * 0.18, top + 0.55, 0), v(s * w * 0.12, top + 0.15, 0), 0.12, 0.1); p.limb('#2f8f86', v(s * w * 0.12, top + 0.15, 0), v(s * w * 0.075, top + 0.6, 0), 0.11, 0.13); p.limb('#c9403a', v(s * w * 0.18, top + 0.6, 0), v(s * w * 0.2, top + 0.95, 0), 0.06, 0.02); }
+  p.add(new THREE.SphereGeometry(0.24, 12, 9).scale(1.3, 1, 1).translate(0, top + 0.25, 0), '#e8688c'); p.add(new THREE.ConeGeometry(0.13, 0.4, 10).translate(0, top + 0.6, 0), '#f0a0b4');
+  return p;
+}
+
 export function buildOutskirts({ props, bushes }: { props: Prop[]; bushes: [number, Point[]][] }, { scene, ground, small }: Site, solid: Pieces) {
   for (const q of props) draw(q, solid, ground);
   const o = new THREE.Object3D(), many = (geo: THREE.BufferGeometry, mat: THREE.Material, at: { x: number; y: number; z: number; turn: number; s: Point; c?: string }[]) => {
@@ -171,6 +219,12 @@ export function buildOutskirts({ props, bushes }: { props: Prop[]; bushes: [numb
     const { geometry, material } = palm(q.h), m = new THREE.InstancedMesh(geometry, material, q.p.length);
     q.p.forEach(([x, z], i) => { o.position.set(x, ground(x, z) - 0.1, z); o.rotation.y = i * 1.7; o.scale.setScalar(0.88 + ((i * 7) % 5) * 0.06); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
     m.castShadow = m.receiveShadow = true; m.computeBoundingSphere(); scene.add(m);
+  }
+  for (const q of props) if (q.kind === 'paifang') {
+    const [[ax, az], [bx, bz]] = q.p, x = (ax + bx) / 2, z = (az + bz) / 2, y = ground(x, z), turn = Math.atan2(-(bz - az), bx - ax), m = paifang(Math.hypot(bx - ax, bz - az), q.h).mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }));
+    m.position.set(x, y, z); m.rotation.y = turn; scene.add(m);
+    const at = (d: number): Point => [x + Math.sin(turn) * d, z + Math.cos(turn) * d];
+    scene.add(names([{ text: q.text[0], at: at(0.17), face: 'S', turn, y: q.h + 1.02, h: 0.48, c: '#26282a', base: y }, { text: q.text[1], at: at(0.24), face: 'S', turn, y: q.h + 0.32, h: 0.52, c: '#b0141d', base: y }], !!small));
   }
   const wild = new THREE.IcosahedronGeometry(1, 1), p = wild.attributes.position;
   for (let i = 0; i < p.count; i++) { const k = 1 + 0.16 * Math.sin(p.getX(i) * 7 + p.getZ(i) * 5) * Math.cos(p.getY(i) * 6 + p.getX(i) * 3); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); }

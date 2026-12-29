@@ -12,8 +12,8 @@ export interface Yard { p: Point[]; h: number; kind: 'tin' | 'wall' | 'planks' |
 /** One house as photos show it, from one point on the wall to another. */
 export interface Face {
   p: [Point, Point]; tile?: string;
-  /** What the ground floor is: a shutter, glass, a food stall, an open arcade, claw machines, boards, a bare wall, windows above a low wall, or a door and a window. */
-  front?: 'shutter' | 'glass' | 'stall' | 'open' | 'claw' | 'wood' | 'wall' | 'low' | 'door';
+  /** What the ground floor is: a shutter, glass, a food stall, an open arcade, claw machines, boards, a bare wall, windows above a low wall, a door and a window, or a bright room with shelves of parcels. */
+  front?: 'shutter' | 'glass' | 'stall' | 'open' | 'claw' | 'wood' | 'wall' | 'low' | 'door' | 'shelf';
   /** Colour of that front. */
   c?: string;
   /** Awning: one colour, two for stripes, none for no awning. */
@@ -79,9 +79,15 @@ const KNOWN: [RegExp, Look][] = [
   [/^迷路/, look('#f3f1ec', '#26211f', '#c9cfae', ['#5b4660'])], [/^阿米玲/, look('#d9a3a6', '#6e2130', '#d9dbd8')], [/^哈堡堡/, look('#f1f0e8', '#2b6b40', '#b0675a', ['#2f7a48'], GREEN)],
   [/^漢林大漢堡/, look('#cfbf95', '#8a5a1c', '#d4cec4', undefined, GREEN)], [/^飽咖咖/, look('#232427', '#f1f1ee', '#d4cec4', undefined, ['#4a6f9a'])], [/^花路/, look('#e79ac4', '#2a2024', '#a5493f')], [/^麥克小姐/, look('#d9d7d0', '#2a2420', '#d8d9d5')],
   [/^尚臻/, look('#2a2b2e', '#f3f1ec', '#96655a', ['#c0392f'])], [/^樂活堡/, look('#5b5870', '#e9e7ee', '#96655a')], [/^歐姆萊斯/, look('#f4e9cf', '#33251c', '#bfa67f', ['#e2953c'])], [/^美式早餐屋/, look('#8a1e2c', '#ffffff', '#bfa67f', ['#23366b'])],
-  [/^萊客堡/, look('#b3203c', '#ffffff', '#b4b2ab', ['#39393b'], GREEN)], [/^熊屋/, look('#f2f1ee', '#1d1c1c', '#cfcabd')], [/^粒古/, look('#c9c7cc', '#2a292b', '#cfcabd', undefined, ['#d9b3bd'])], [/^惟客/, look('#e9e2d3', '#8e3b32', '#c9bda2')],
+  [/^新福/, look('#1d1d1f', '#f4f2ec')], [/^萊客堡/, look('#b3203c', '#ffffff', '#b4b2ab', ['#39393b'], GREEN)], [/^熊屋/, look('#f2f1ee', '#1d1c1c', '#cfcabd')], [/^粒古/, look('#c9c7cc', '#2a292b', '#cfcabd', undefined, ['#d9b3bd'])], [/^惟客/, look('#e9e2d3', '#8e3b32', '#c9bda2')],
   [/^香米/, look('#c8241f', '#ffe14d', '#a19b90')], [/^七武海/, look('#a3262b', '#ffffff', '#b8b0a0', undefined, GREEN)],
-  [/重慶酸辣粉/, look('#e4e0d8', '#c9322c', '#c9c6be')], [/^正豐排骨/, look('#e8dfcd', '#b98f6c', '#d9cdae', ['#c23f35'])], [/^奇東/, look('#f2b51e', '#3a2412', '#a65a45')],
+  [/重慶酸辣粉/, look('#e4e0d8', '#c9322c', '#c9c6be')], [/^初來炸到/, look('#e8791e', '#3a1a10')], [/^奇東/, look('#ece3cb', '#3a2a1c', '#a65a45', ['#d9a13c'])],
+  // 民族路, 2026.
+  [/^蝦皮/, look('#ee4d2d', '#ffffff')], [/^佑承/, look('#f4f4f2', '#c8282c', undefined, ['#c8282c'])], [/^烏薩騎/, look('#f3f3f0', '#1f2022')], [/^風味便當/, look('#f0e2c0', '#b3271e', undefined, ['#d98a3a'])], [/^滿分雞排/, look('#dcb98a', '#3a2416')], [/^豐米/, look('#d2302c', '#fff3dc', undefined, ['#f0dcb0', '#d2302c'])],
+  [/^美豐/, look('#2f7a4c', '#fdf6d8')], [/^林爸/, look('#f4f3ee', '#1f1f20')], [/^浮競/, look('#f4f3f0', '#2b2b2e', undefined, ['#e8bf2c'])], [/^真忻/, look('#c9302c', '#ffffff')], [/^德惠行/, look('#ede6cf', '#2f7a4c', undefined, ['#2f5f9a'])],
+  [/^94狂/, look('#1d1c1f', '#ee7fae')], [/^宏峻/, look('#c9302c', '#ffffff')], [/^瑞成/, look('#f2f3f1', '#2455a0')], [/^鴻順/, look('#d9d2bf', '#8a5a4a')], [/^捷創/, look('#f0c430', '#1f2326', undefined, ['#1f2326'])], [/^喬元/, look('#f3f4f2', '#2a4f94', undefined, ['#2c3f6e'])], [/^本店主打/, look('#c9302c', '#ffe9b0')],
+  [/^傳統檳榔/, look('#2f6a4c', '#f3b8ae')], [/^御皇/, look('#efbf45', '#c0302a', undefined, ['#8a5a24'])], [/^國鼎/, look('#f5f3ec', '#c9302c', undefined, ['#c9302c'])], [/^瑞林/, look('#2f66b0', '#ffffff')], [/^三圓/, look('#f3f4f3', '#2455a0', undefined, ['#2455a0'])], [/^振和/, look('#cf2f2a', '#ffffff')], [/^庭園早餐/, look('#4a3528', '#f3ead8')],
+  [/^檳榔/, look('#2f7a4c', '#ffe14d')], [/^正達/, look('#f0c430', '#c0302a')], [/^力天/, look('#2f5fae', '#ffffff')],
   // 宵夜街.
   [/^一品鍋/, look('#5a2f22', '#f3e3c8')], [/^Main/, look('#f4f3ee', '#24262a', undefined, ['#3f9ccb'])], [/^宵夜屋/, look('#23479b', '#f0c23b', undefined, ['#c9302c'])], [/^祐桑/, look('#f3efe6', '#b5322b')], [/^男子漢/, look('#f6f3ec', '#c9302c')],
   [/^桃園市召會/, look('#e6e2e4', '#a3262b')], [/^樵夫/, look('#efe8da', '#1d1b1a')], [/^廣東腸粉/, look('#d9cfbd', '#3a2a22')], [/^來來/, look('#cc332c', '#f6f3ee', undefined, ['#2f55a8'])], [/^饕客/, look('#6b1f1c', '#f3ead8')], [/^東東/, look('#e9dcc0', '#1f1c1a')],
@@ -300,7 +306,18 @@ function arcades({ fronts, signs, tiles, faces }: Street, ground: Site['ground']
         if (front === 'wall') panel(c ?? face!.tile ?? '#a3a29c', 0.08, 0, 3.05, 0, 1);
         else if (front === 'wood') { panel(c ?? '#7c5640', 0.08, 0, 3, 0, 1); for (let r = 0; r < 9; r++) panel('#4f3a2e', 0.1, 0.3 + r * 0.31, 0.33 + r * 0.31, 0, 1); panel('#33393b', 0.12, 0.25, 2.3, 0.12, 0.36); panel('#55666d', 0.12, 0.95, 2.2, 0.46, 0.9); }
         else if (front === 'low') { panel(c ?? '#a98f77', 0.14, 0, 1.15, 0, 1); for (let r = 0; r < 6; r++) panel('#8a735f', 0.17, 0.12 + r * 0.17, 0.15 + r * 0.17, 0, 1); panes.beam('#8fa9b3', 0.06, 1.6, s, e, y + 1.15, y + 1.15); panel('#b9a48e', 0.16, 2.75, 3.05, 0, 1); }
-        else {
+        else if (front === 'shelf') {
+          // White inside, with a strip light, parcels on coloured shelves and the shutter rolled up at the right-hand end.
+          const last = k === ((bx - ax) * nz - (bz - az) * nx > 0 ? n - 1 : 0), [s0, s1] = !last ? [0.06, 0.94] : (bx - ax) * nz - (bz - az) * nx > 0 ? [0.04, 0.68] : [0.32, 0.96], wide = s1 - s0;
+          panes.beam('#fbfaf6', 0.06, 3, at(k / n, 0.05), at((k + 1) / n, 0.05), y, y); panel('#ffffff', 0.12, 2.6, 2.76, 0, 1);
+          for (let r = 0; r < 4; r++) {
+            panel(c ?? '#ee4d2d', 0.34, 0.18 + r * 0.56, 0.22 + r * 0.56, s0, s1);
+            for (let m = 0; m < 6; m++) { const seed = i * 7 + k * 31 + r * 13 + m, t = s0 + (wide * (m + 0.12)) / 6; if (chance(seed) < 0.82) panel(['#c39a6b', '#b38655', '#efeee9', '#d9c3a1', '#8f9496'][Math.floor(chance(seed + 3) * 5)], 0.28, 0.22 + r * 0.56, 0.22 + r * 0.56 + 0.2 + chance(seed + 5) * 0.22, t, t + (wide * (0.6 + chance(seed + 7) * 0.28)) / 6); }
+          }
+          for (const t of [s0, s0 + wide / 2, s1]) panel('#e9e7e0', 0.36, 0.05, 2.3, t - 0.01, t + 0.01);
+          panel(c ?? '#ee4d2d', 0.12, 2.76, 3.02, 0, 1);
+          if (last) { const [r0, r1] = s0 < 0.1 ? [0.72, 0.99] : [0.01, 0.28]; panel('#a9acab', 0.12, 0, 2.76, r0, r1); for (let r = 0; r < 8; r++) panel('#8d908f', 0.14, 0.3 + r * 0.31, 0.33 + r * 0.31, r0, r1); }
+        } else {
           // Open to the street: dark inside, with posts, and what stands in the opening.
           panel(front === 'open' ? '#77716a' : '#5b5650', 0.07, 0, 2.9, 0, 1); panel('#a9a39a', 0.13, 0, 2.95, 0, 0.07); panel('#c9c4b6', 0.1, 2.6, 2.95, 0, 1);
           if (front === 'stall') { panel('#b4b9ba', 0.75, 0, 0.92, 0.12, 0.78); panel('#d4d8d8', 0.8, 0.92, 0.97, 0.1, 0.8); panel(c ?? '#c9402f', 0.8, 0.28, 0.72, 0.16, 0.74); panel('#8d9496', 0.45, 0.97, 1.4, 0.2, 0.45); panel('#e9e2cf', 0.09, 1.75, 2.35, 0.14, 0.5); }

@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import geo, streets
 
-OSM, OUT = ROOT / 'data/osm', ROOT / 'public/data/ncu/campus.json'
+OSM, OUT, SHOPS = ROOT / 'data/osm', ROOT / 'public/data/ncu/campus.json', ROOT / 'public/data/ncu/shops.json'
 HALF, STEP = 1250, 20                                  # terrain: 2.5 km square, 20 m grid
 WIDTH = {'secondary': 14, 'tertiary': 11, 'unclassified': 8, 'residential': 6, 'service': 5, 'track': 3, 'cycleway': 3,
          'pedestrian': 5, 'footway': 2.2, 'path': 1.6, 'steps': 2.5}
@@ -92,6 +92,9 @@ def main():
     buildings, roads, areas, used, shown, old = [], [], [], set(), set(), []
     gates = json.loads((ROOT / 'data/ncu/gates.json').read_text())['gates']   # in metres
     by_hand = json.loads((ROOT / 'data/ncu/around.json').read_text())            # in metres
+    row = dict(zip(('buildings', 'faces', 'signs'), streets.terraces(by_hand.pop('terraces'))))
+    for k, v in row.items(): by_hand[k] = by_hand[k] + v
+    by_hand['paint'] = streets.painted(by_hand['paint'])
     cafe = json.loads((ROOT / 'data/ncu/cafe.json').read_text())                 # in metres
     cafe.pop('_說明')
     landmarks = json.loads((ROOT / 'data/ncu/landmarks.json').read_text())       # in metres
@@ -182,28 +185,21 @@ def main():
             if t.get('amenity') in ('restaurant', 'cafe', 'fast_food') and z > 150 and t.get('name') and not any(inside(x, z, r) for r in shut): shops.append([t['name'], round(x), round(z)])
     # Everything along the streets outside: shops with their signs, power poles, car parks.
     m = lambda f: [(x / 10, z / 10) for x, z in zip(f[::2], f[1::2])]
-    seen = {n for n, _, _ in shops}
-    stores, poles, wires = [], [], []
+    poles, wires = [], []
     for e in second:
         t = e.get('tags', {})
         if e['type'] == 'node':
             (x, z), = metres([e])
             if t.get('power') == 'pole' and abs(x) < 1000 and abs(z) < 1000: poles.append([round(x, 1), round(z, 1)])
-            food = t.get('amenity') in ('restaurant', 'cafe', 'fast_food', 'bar')
-            if t.get('name') and (food or 'shop' in t) and z > 150 and not any(inside(x, z, r) for r in shut + campus):
-                stores.append((t['name'], x, z))
-                if t['name'] not in seen: seen.add(t['name']); shops.append([t['name'], round(x), round(z)])
         elif t.get('power') and 'geometry' in e:
             line = [p for p in metres(e['geometry']) if abs(p[0]) < 1000 and abs(p[1]) < 1000]
             if len(line) > 1: wires.append([round(v, 1) for p in line for v in p])
         elif 'parking' in t.get('amenity', '') and 'geometry' in e:
             areas.append(['parking', t.get('name', ''), t['amenity'], flat(metres(e['geometry']))])
-    known = {n for n, _, _ in stores}
-    stores += [(n, x, z) for n, x, z in shops if n not in known and not any(inside(x, z, r) for r in campus)]
-    # What Street View shows instead: shops that are gone, and shops that are new or stand a little elsewhere.
-    changed = set(by_hand['closed']) | {n for n, _, _ in by_hand['shops']}
-    stores = [s for s in stores if s[0] not in changed | set(by_hand['quiet'])] + [tuple(s[:3]) for s in by_hand['shops'] + by_hand['signs']]
-    shops = [s for s in shops if s[0] not in changed] + [[n, round(x), round(z)] for n, x, z in by_hand['shops']]
+    # Shops off campus come from the list behind the food page of the menu, not from OpenStreetMap, which still shows many that are gone.
+    listed = [s for a in json.loads(SHOPS.read_text())['areas'] for k in ('吃的', '商店') for s in a.get(k, [])]
+    stores = [(sign[0] if sign else n, x, z) for n, _, x, z, *sign in listed if sign != ['']] + [tuple(s[:3]) for s in by_hand['signs']]
+    shops = [s for s in shops if any(inside(s[1], s[2], r) for r in campus)] + [[n, round(x), round(z)] for n, _, x, z, *_ in listed]
     outside = [(i, m(b['p'])) for i, b in enumerate(buildings) if not b['on']]
     around = [(k, w, m(l)) for k, _, w, l, *_ in roads]
     walls = streets.street_walls([p for _, p in outside], [r for r in around if any(abs(x) < 560 and 230 < z < 940 for x, z in r[2])])
@@ -214,7 +210,7 @@ def main():
     moved = {tuple(a): b for a, b in zip(poles, beside)}
     wires = [[v for p in zip(w[::2], w[1::2]) for v in moved.get(p, p)] for w in wires]
     rows = streets.fronts(walls, stores, ground)
-    signed = streets.signs(stores, walls)
+    signed = streets.signs(stores, walls, {i for i, b in enumerate(buildings) if b['id'] in {h['id'] for h in row['buildings']}})
     for name, x, z, *hang in by_hand['signs']:          # on this wall only the sign that sticks out over the street
         if hang: min((s for s in signed if s[0] == name), key=lambda s: math.dist(s[1:3], (x, z)))[6] = -1
     # Along the southern half a wall without a sign is a home, even with a shop round the corner.
@@ -233,7 +229,7 @@ def main():
     print('poles moved', sum(a != b for a, b in zip(poles, beside)), 'farthest', round(max(math.dist(a, b) for a, b in zip(poles, beside)), 1), 'kerbside rows', len(street['curbs']))
     print('shops', len(stores), 'signs', len(street['signs']), 'fronts', len(street['fronts']), 'poles', len(poles))
     data = {'terrain': terrain(), 'campus': [flat(c) for c in campus], 'buildings': buildings, 'old': old, 'roads': roads, 'areas': areas, 'water': water, 'shops': shops, 'gates': gates, 'street': street, 'cafe': cafe, 'landmarks': landmarks}
-    known = {b[k] for b in buildings if b['on'] for k in ('id', 'name')}
+    known = {b['id'] for b in buildings} | {b['name'] for b in buildings if b['on']}
     assert all(m['of'] in known for m in landmarks['landmarks']), [m['of'] for m in landmarks['landmarks'] if m['of'] not in known]
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')))

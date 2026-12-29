@@ -33,11 +33,14 @@ export type Part =
   | { k: 'gable'; p: [number, number, number, number]; y: number; h: number; c: string; roof: string; ridge?: 'z'; over?: number }
   | { k: 'port'; p: [number, number, number, number]; y: Point; c: string }
   | { k: 'vault'; p: [number, number, number, number]; y: number; h: number; c: string; roof: string }
+  /** The letter M as two round arches, `at` below its middle. */
+  | { k: 'arches'; at: Point; y: number; w: number; h: number; d?: number; turn?: number; c: string }
   | { k: 'disc'; at: Point; face: Side; r: number; y: number; c: string }
   | { k: 'pane'; p: [Point, Point]; face: Side; y: Point; bay: number; rows: number; glass?: Skin['glass']; tint?: Tint; c?: string }
   | { k: 'stairs'; p: [Point, Point]; face: Side; n: number; run?: number; rise?: number; c: string }
   | { k: 'arcade'; p: Point[]; step: number; h: number; c: string; roof: string };
-export interface Sign { text: string; at: Point; face: Side; y: number; h: number; c: string }
+/** `turn` is for walls that do not look straight north, east, south or west. */
+export interface Sign { text: string; at: Point; face: Side; turn?: number; y: number; h: number; c: string }
 export interface Landmark { of: string; hide?: 1; h?: number; look?: Look; blocks?: Block[]; parts?: Part[]; signs?: Sign[]; solar?: [number, number, number, number, number?][] }
 export interface Isle { p: Point[]; h: number }
 export interface Landmarks {
@@ -226,7 +229,13 @@ function build(part: Part, y: number, out: Out, solid: Batch, ground: Site['grou
   } else if (part.k === 'vault') vault(part.p, y + part.y, part.h, part.c, part.roof, solid);
   else if (part.k === 'gable') gable(part.p, y + part.y, part.h, part.c, part.roof, part.ridge === 'z', part.over ?? 1, solid);
   else if (part.k === 'port') port(part.p, y, part.y, part.c, solid);
-  else if (part.k === 'disc') { const [nx, nz] = NORMAL[part.face]; solid.add(new THREE.CylinderGeometry(part.r, part.r, 0.3, 32).rotateX(Math.PI / 2).rotateY(Math.atan2(nx, nz)).translate(part.at[0], y + part.y, part.at[1]), part.c); }
+  else if (part.k === 'arches') {
+    const { w, h, d = 0.12 } = part, t = w * 0.13, r = w / 4 + t / 4;
+    for (const s of [-1, 1]) {
+      const m = new THREE.Shape(); m.absellipse(0, 0, r, h, Math.PI, 0, true); m.lineTo(r - t, 0); m.absellipse(0, 0, r - t, h - t * 0.9, 0, Math.PI, false);
+      solid.add(new THREE.ExtrudeGeometry(m, { depth: d, bevelEnabled: false, curveSegments: 20 }).translate(s * (w / 2 - r), 0, -d / 2).rotateY(part.turn ?? 0).translate(part.at[0], y + part.y, part.at[1]), part.c);
+    }
+  } else if (part.k === 'disc') { const [nx, nz] = NORMAL[part.face]; solid.add(new THREE.CylinderGeometry(part.r, part.r, 0.3, 32).rotateX(Math.PI / 2).rotateY(Math.atan2(nx, nz)).translate(part.at[0], y + part.y, part.at[1]), part.c); }
   else if (part.k === 'pane') {
     const [a, b] = part.p, l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = NORMAL[part.face];
     out.wall({ a, b, n, y: [y + part.y[0], y + part.y[1]], u: [0, Math.max(1, Math.round(l / part.bay))], v: [0, part.rows], style: STYLE[part.glass ?? 'full'], rows: part.rows, high: part.y[0] > 2, color: part.c ?? '#dcdad3', tint: TINTS[part.tint ?? 'dark'] });
@@ -409,13 +418,13 @@ function stoneGate([x, z, turn]: [number, number, number], ground: Site['ground'
 }
 
 /** Names on the walls: letters only, cut out of the background. */
-function names(signs: (Sign & { base: number })[], small: boolean) {
+export function names(signs: (Sign & { base: number })[], small: boolean) {
   const ROW = 96, k = small ? 0.5 : 1, c = document.createElement('canvas'), W = 1024;
   c.width = W * k; c.height = signs.length * ROW * k;
   const g = c.getContext('2d')!, pos: number[] = [], uv: number[] = [], nor: number[] = [], H = signs.length * ROW;
   g.scale(k, k); g.textBaseline = 'middle'; g.font = '700 74px "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
-  signs.forEach(({ text, at: [x, z], face, y, h, c: ink, base }, i) => {
-    const w = Math.min(W - 8, g.measureText(text).width), wide = (w / 74) * h, [nx, nz] = NORMAL[face], run: Point = [nz, -nx], v = i * ROW;
+  signs.forEach(({ text, at: [x, z], face, turn, y, h, c: ink, base }, i) => {
+    const w = Math.min(W - 8, g.measureText(text).width), wide = (w / 74) * h, [nx, nz] = turn === undefined ? NORMAL[face] : [Math.sin(turn), Math.cos(turn)], run: Point = [nz, -nx], v = i * ROW;
     g.fillStyle = ink; g.fillText(text, 4, v + ROW / 2 + 3, W - 8);
     const put = (s: number, t: number) => { pos.push(x + nx * 0.06 + run[0] * wide * s, base + y + (h * ROW * t) / 74, z + nz * 0.06 + run[1] * wide * s); nor.push(nx, 0, nz); uv.push((4 + w * (s + 0.5)) / W, 1 - (v + ROW * (0.5 - t)) / H); };
     for (const [s, t] of [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]) put(s, t);

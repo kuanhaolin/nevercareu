@@ -1,6 +1,8 @@
 :root{--ink:#22303a;--paper:#fff;--hot:#e4502c;--sun:#f3dfae;--soft:#e9eef0;--line:#d8e0e3;--face:"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;background:#a9c3cc;color:var(--ink);font:16px/1.5 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+/* Fingers may scroll the lists; pinching is for the map, never for the page. */
+body{touch-action:pan-x pan-y}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;min-height:44px}
@@ -69,7 +71,7 @@ button{cursor:pointer;border:0;background:none;min-height:44px}
 #menu-panel h3+p{margin-top:6px}
 #menu-panel .note{color:#ffc84a;font-weight:600}
 #menu-panel #rent-report p{margin-top:-6px}
-:is(#rent-lanes,#rent-report) .row{font-size:16px;font-weight:600}
+:is(#rent-lanes,#food-lanes,#rent-report) .row{font-size:16px;font-weight:600}
 #menu-panel a{color:#f7d58f}
 
 /* Compass, on every page */
@@ -119,7 +121,12 @@ button{cursor:pointer;border:0;background:none;min-height:44px}
 #labels .pin.hot{z-index:1;padding:4px 11px}
 #labels .shop{background:var(--sun);pointer-events:none}
 #tip{position:fixed;right:24px;top:calc(80px + var(--safe-t));padding:8px 14px;border-radius:14px;background:#fff;font-size:15px;max-width:300px;pointer-events:none}
-#fwd{position:fixed;right:22px;bottom:calc(104px + var(--safe-b));width:84px;height:84px;border-radius:50%;background:var(--hot);color:#fff;font:600 17px/1.2 var(--face);touch-action:none;user-select:none;-webkit-user-select:none}
+/* Walking with a finger: hold the lower half to walk, the upper half to run, or slide from one to the other. */
+#fwd{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(96px + var(--safe-b));width:70px;padding:5px;border-radius:35px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#fwd button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;height:66px;border-radius:29px;color:inherit;font:600 15px/1.2 var(--face);pointer-events:none;transition:background .12s}
+#fwd button+button{margin-top:4px}
+#fwd svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#fwd .on{background:var(--hot);color:#fff}
 
 /* Report about a rental. High on the screen on a phone, so that the keyboard does not cover it. */
 #report{width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:16px 18px 14px;border:0;border-radius:18px;background:var(--paper);color:var(--ink);overflow:auto}

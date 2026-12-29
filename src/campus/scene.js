@@ -309,9 +309,11 @@ const me=new THREE.Group(),limb={};{const m=(c)=>new THREE.MeshStandardMaterial(
  add(new THREE.CapsuleGeometry(.2,.36,4,10),0xf3f1ea,0,1.14,0).scale.z=.75;add(new THREE.SphereGeometry(.145,14,10),0xe3b48f,0,1.61,0);const h=add(new THREE.SphereGeometry(.162,14,10,0,7,0,1.75),0x231c1a,0,1.635,.018);h.rotation.x=.25;
  for(const [k,x,y,l,c,r] of[['la',-.27,1.36,.5,0xf3f1ea,.058],['ra',.27,1.36,.5,0xf3f1ea,.058],['ll',-.1,.84,.68,0x2d3b57,.082],['rl',.1,.84,.68,0x2d3b57,.082]]){const g=new THREE.Group();g.position.set(x,y,0);me.add(g);add(new THREE.CapsuleGeometry(r,l-.1,3,8),c,0,-l/2,0,g);if(k[1]==='l')add(new THREE.BoxGeometry(.13,.09,.27),0xf1efe9,0,-.79,-.05,g);else add(new THREE.SphereGeometry(.06,8,6),0xe3b48f,0,-l+.0,0,g);limb[k]=g}
  const b=new THREE.Mesh(new THREE.CircleGeometry(.36,20),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.3,depthWrite:false}));b.rotation.x=-Math.PI/2;b.position.y=.04;me.add(b);me.add(torch);me.visible=false;S.add(me)}
-const W={x:80.5,z:-40,yaw:0,pitch:.13,face:0,ph:0,v:0},keys={};let mode='air',fwd=false;
+const W={x:80.5,z:-40,yaw:0,pitch:.13,face:0,ph:0,v:0},keys={};let mode='air',fwd='';
+/** What the finger on the walk buttons asks for: '', 'walk' or 'run'. */
+const pace=p=>{fwd=p;for(const b of $('fwd').children)b.classList.toggle('on',b.dataset.pace===p)};
 const blocked=landmarkStops(LM),[ba,bb]=LM.bridge.p,bl=Math.hypot(bb[0]-ba[0],bb[1]-ba[1]),dry=(x,z)=>{const t=((x-ba[0])*(bb[0]-ba[0])+(z-ba[1])*(bb[1]-ba[1]))/bl,o=Math.abs((x-ba[0])*(bb[1]-ba[1])-(z-ba[1])*(bb[0]-ba[0]))/bl;return t>-1.5&&t<bl+1.5&&o<LM.bridge.w/2-.25||LM.isles.some(i=>inside(x,z,i.p)&&reach(i.p,x,z)<.93)};
-const free=(x,z)=>!mS(x,z)&&(!mW(x,z)||dry(x,z))&&!blocked.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2])&&Math.abs(x)<1000&&z>-800&&z<930;
+const free=(x,z)=>!mS(x,z)&&(!mW(x,z)||dry(x,z))&&!blocked.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2])&&Math.abs(x)<1000&&z>-800&&z<960;
 
 /* ---------- camera ---------- */
 const ctl=new MapControls(cam,R.domElement);Object.assign(ctl,{enableDamping:true,dampingFactor:.08,minDistance:45,maxDistance:1700,maxPolarAngle:1.42,autoRotate:!calm,autoRotateSpeed:.22,enabled:false});
@@ -320,8 +322,8 @@ let fly=null,spin=false;
 const glow=new THREE.Group(),glowM=new THREE.MeshBasicMaterial({color:0xf0542c,transparent:true,opacity:.42,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});S.add(glow);
 const laneM=glowM.clone();laneM.side=THREE.DoubleSide;laneM.opacity=.7;
 function flyTo(x,z,y,dist=190,from){ctl.autoRotate=spin=false;const d=cam.position.clone().sub(ctl.target);d.y=Math.max(d.y,Math.hypot(d.x,d.z)*.55);if(from)d.set(from[0],1,from[1]);d.setLength(dist);const t=V3(x,y,z);fly={a:cam.position.clone(),b:t.clone().add(d),c:ctl.target.clone(),d:t,t:calm?1:0}}
-function setMode(m){mode=m;spin=false;$('air').setAttribute('aria-pressed',m==='air');$('walk').setAttribute('aria-pressed',m==='walk');ctl.enabled=m==='air';me.visible=m==='walk';glow.visible=m==='air';rise=0;endRent();if(m==='air')light([]);$('fwd').hidden=!(small&&m==='walk');$('card').hidden=true;$('list').hidden=true;fly=null;cam.near=m==='walk'?.15:1;
- if(m==='walk'){W.y=undefined;ctl.autoRotate=false;$('tip').hidden=false;$('tip').textContent=small?'按住「往前走」，拖曳畫面轉方向':'W A S D 或方向鍵走路，按住 Shift 跑步，拖曳滑鼠轉方向';clearTimeout(setMode.t);setMode.t=setTimeout(()=>$('tip').hidden=true,9000);setShadow(W.x,W.z,150);$('view').focus()}
+function setMode(m){mode=m;spin=false;$('air').setAttribute('aria-pressed',m==='air');$('walk').setAttribute('aria-pressed',m==='walk');ctl.enabled=m==='air';me.visible=m==='walk';glow.visible=m==='air';rise=0;endBrowse();if(m==='air')light([]);pace('');$('fwd').hidden=!(small&&m==='walk');$('card').hidden=true;$('list').hidden=true;fly=null;cam.near=m==='walk'?.15:1;
+ if(m==='walk'){W.y=undefined;ctl.autoRotate=false;$('tip').hidden=false;$('tip').textContent=small?'按住「走」或「跑」，拖曳畫面轉方向':'W A S D 或方向鍵走路，按住 Shift 跑步，拖曳滑鼠轉方向';clearTimeout(setMode.t);setMode.t=setTimeout(()=>$('tip').hidden=true,9000);setShadow(W.x,W.z,150);$('view').focus()}
  else{$('tip').hidden=true;setShadow(-80,0,680);const y=hAt(W.x,W.z);ctl.target.set(W.x,y,W.z);cam.position.set(W.x+Math.sin(W.yaw)*210,y+170,W.z+Math.cos(W.yaw)*210)}cam.updateProjectionMatrix()}
 $('air').onclick=()=>mode!=='air'&&setMode('air');$('walk').onclick=()=>mode!=='walk'&&setMode('walk');
 function walkTo(x,z,stand){let q=stand,best=null;for(let r=0;r<130&&!q;r+=2)for(let a=0;a<6.28;a+=.35){const u=x+Math.cos(a)*r,v=z+Math.sin(a)*r;if(free(u,v)&&free(u+3,v)&&free(u-3,v)&&free(u,v+3)&&free(u,v-3)){q=[u,v];for(let k=4;k<=30;k+=2){const m=u+Math.cos(a)*k,o=v+Math.sin(a)*k;if(!free(m,o))break;q=[m,o]}if(Math.hypot(q[0]-u,q[1]-v)<14&&a<5.9&&r<100){best??=q;q=null;continue}break}}q??=best;if(!q)return;W.x=q[0];W.z=q[1];if(Math.hypot(q[0]-x,q[1]-z)>3)W.yaw=Math.atan2(q[0]-x,q[1]-z);W.face=W.yaw;setMode('walk')}
@@ -329,9 +331,10 @@ let live=false,drag=null,down=[0,0];const cv=R.domElement;cv.addEventListener('p
 cv.addEventListener('click',e=>{if(!live||mode!=='air'||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const b=under(e.clientX,e.clientY);if(b&&(b.inn||b.name))pick(places.find(p=>p.b&&p.b.name===b.name&&b.name)||{n:b.name||'名稱還沒確認的建築',x:b.cx,z:b.cz,y:b.top+4,b})});
 /** The building seen at a point of the screen. */
 function under(X,Y){const o=cam.position,d=V3(X/innerWidth*2-1,1-Y/innerHeight*2,.5).unproject(cam).sub(o).normalize();for(let t=2;t<2600;t+=1){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t;if(y<hAt(x,z))return;if(y<130&&mB(x,z)){const b=blds.find(b=>y<b.top+1&&inside(x,z,b.p)&&!b.holes.some(h=>inside(x,z,h)));if(b)return b}}}
-addEventListener('keydown',e=>{if(!live||e.target===$('q'))return;keys[e.code]=true;if(mode==='walk'&&/^Arrow|Space/.test(e.code)&&e.target!==$('time'))e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false;fwd=false});
-for(const n of['pointerdown','pointerup','pointercancel','pointerleave'])$('fwd').addEventListener(n,()=>fwd=n==='pointerdown');$('fwd').oncontextmenu=e=>e.preventDefault();
-function stepWalk(dt){const sl=document.activeElement===$('time'),K=(a,b)=>keys[a]||(!sl&&keys[b])?1:0,f=K('KeyW','ArrowUp')-K('KeyS','ArrowDown')+(fwd?1:0),s=K('KeyD','ArrowRight')-K('KeyA','ArrowLeft'),mv=f||s,sp=keys.ShiftLeft||keys.ShiftRight?13:5;W.v=mix(W.v,mv?sp:0,1-Math.exp(-dt*9));
+addEventListener('keydown',e=>{if(!live||e.target===$('q'))return;keys[e.code]=true;if(mode==='walk'&&/^Arrow|Space/.test(e.code)&&e.target!==$('time'))e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false;pace('')});
+{const f=$('fwd'),at=e=>{const r=f.getBoundingClientRect();pace(e.clientY<r.top+r.height/2?'run':'walk')};
+ f.addEventListener('pointerdown',e=>{f.setPointerCapture(e.pointerId);at(e)});f.addEventListener('pointermove',e=>{if(f.hasPointerCapture(e.pointerId))at(e)});for(const n of['pointerup','pointercancel','lostpointercapture'])f.addEventListener(n,()=>pace(''))}$('fwd').oncontextmenu=e=>e.preventDefault();
+function stepWalk(dt){const sl=document.activeElement===$('time'),K=(a,b)=>keys[a]||(!sl&&keys[b])?1:0,f=K('KeyW','ArrowUp')-K('KeyS','ArrowDown')+(fwd?1:0),s=K('KeyD','ArrowRight')-K('KeyA','ArrowLeft'),mv=f||s,sp=keys.ShiftLeft||keys.ShiftRight||fwd==='run'?13:5;W.v=mix(W.v,mv?sp:0,1-Math.exp(-dt*9));
  if(mv){const a=W.yaw+Math.atan2(-s,f);let d=a-W.face;d=Math.atan2(Math.sin(d),Math.cos(d));W.face+=d*(1-Math.exp(-dt*11))}
  if(W.v>.05){const dx=-Math.sin(W.face)*W.v*dt,dz=-Math.cos(W.face)*W.v*dt;if(free(W.x+dx,W.z+dz)){W.x+=dx;W.z+=dz}else if(free(W.x+dx,W.z))W.x+=dx;else if(free(W.x,W.z+dz))W.z+=dz;W.ph+=W.v*dt*(W.v>8?1.15:1.75)}
  const y=W.y=mix(W.y??standAt(W.x,W.z),standAt(W.x,W.z),1-Math.exp(-dt*16)),am=clamp(W.v/5)*(W.v>8?.95:.6),q=Math.sin(W.ph)*am;me.position.set(W.x,y+Math.abs(Math.cos(W.ph))*.05*am,W.z);me.rotation.y=W.face;limb.ll.rotation.x=q;limb.rl.rotation.x=-q;limb.la.rotation.x=-q*.8;limb.ra.rotation.x=q*.8;
@@ -341,23 +344,24 @@ function stepWalk(dt){const sl=document.activeElement===$('time'),K=(a,b)=>keys[
 /* ---------- places, labels, search ---------- */
 const MARK=[['百花川',86,60],['中大湖',-128,-262],['湖心亭',-97.4,-246.4],['大草坪',-15,-95],['操場（田徑場）',-257,18],['太極銅雕',110,-89.6],['宵夜街',110,372,[110.6,340]],['荷花池',30,212],['烏龜池',284,-224]];
 const TOP=['總圖書館','行政大樓','大禮堂','依仁堂','男九舍','管理二館','工程五館','文學一館','中正圖書館（舊圖）','曦望居','女十四舍','中大國民運動中心','工程一館','志希館','健雄館','客家學院大樓','教學研究綜合大樓','男十三舍'];
-/* Shops outside the campus have no label; they wait in D.shops for the food page of the menu. On foot the sign on the wall says it already. */
+/* Shops outside the campus have no label here; the food page of the menu shows them. On foot the sign on the wall says it already. */
 const signed=new Set(D.street.signs.map(s=>s[0]));
 const places=[...[...D.gates,cafe].map(t=>({n:t.name,aliases:t.aliases,note:t.note,stand:t.stand,dist:t.dist,from:t.from,x:t.x,z:t.z,y:hAt(t.x,t.z)+7,g:'地標',mark:1,pr:0})),...D.street.lots.map(l=>({n:l.name,aliases:l.aliases,note:l.note,stand:l.stand,dist:70,from:l.from,x:l.x,z:l.z,y:hAt(l.x,l.z)+3,g:'停車場',pr:2})),...MARK.map(([n,x,z,stand])=>({n,x,z,stand,y:hAt(x,z)+5,g:'地標',mark:1,pr:0})),...blds.filter(b=>b.show&&b.inn).map(b=>({n:b.name,x:b.cx,z:b.cz,y:b.top+4,g:b.st===1||b.name.endsWith('新村')?'宿舍':'系館與建築',b,pr:TOP.includes(b.name)?1+TOP.indexOf(b.name)*.01:2})),...D.shops.filter(([,x,z])=>onCampus(x,z)).map(([n,x,z])=>({n,x,z,y:hAt(x,z)+3.4,shop:1,sign:signed.has(n),pr:3}))].sort((a,b)=>a.pr-b.pr);
-let renting=false,lane=null,lanes=[];let cur=null,order=places,college=null,rise=0,risen=0;const card=$('card'),part=q=>card.querySelector(q);
+/* What the menu shows on the map instead of the usual labels: '', 'rent' or 'food', its entries, and the one that is open. */
+let browse='',lane=null,lanes=[];const sets={rent:[],food:[]};let cur=null,order=places,college=null,rise=0,risen=0;const card=$('card'),part=q=>card.querySelector(q);
 /** Tint these buildings and keep their labels in front. */
 function light(names){const lit=new Set(names);glow.children.forEach(m=>m.geometry.dispose());glow.clear();
  for(const b of blds)if(b.name&&lit.has(b.name)){const path=(P,r)=>{r.forEach((q,i)=>i?P.lineTo(q[0],-q[1]):P.moveTo(q[0],-q[1]));return P},s=path(new THREE.Shape(),b.p);s.holes=b.holes.map(h=>path(new THREE.Path(),h));const m=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:b.top-b.y0+3.4,bevelEnabled:false}).rotateX(-Math.PI/2),glowM);m.position.y=b.y0-2;m.renderOrder=5;glow.add(m)}
- places.forEach(p=>{p.hot=!!p.b&&lit.has(p.n);p.e?.classList.toggle('hot',p.hot)});order=renting?lanes:lit.size?[...places].sort((a,b)=>b.hot-a.hot||a.pr-b.pr):places}
+ places.forEach(p=>{p.hot=!!p.b&&lit.has(p.n);p.e?.classList.toggle('hot',p.hot)});order=browse?lanes:lit.size?[...places].sort((a,b)=>b.hot-a.hot||a.pr-b.pr):places}
 const spot=name=>places.find(p=>p.b&&p.n===name);
 /** Shows the card for a place; in walk mode it goes there instead. */
-function show(p,title,text,go,dist){if(!p?.lane)endRent();cur={p,go};$('list').hidden=true;$('q').blur();if(mode==='walk'){part('.go').click();return}
+function show(p,title,text,go,dist){if(!p?.lane)endBrowse();cur={p,go};$('list').hidden=true;$('q').blur();if(mode==='walk'){part('.go').click();return}
  if(p)flyTo(p.x,p.z,p.y-6,dist??(p.b?Math.max(150,Math.sqrt(p.b.area)*3.4):170),p.from);part('h2').textContent=title;part('p').textContent=text;part('.go').textContent='走到這裡';part('.in').replaceChildren();part('.site').hidden=true;card.classList.toggle('rent',!!p?.lane);card.classList.remove('bare');card.hidden=false}
 /** On a phone the card covers the lower half, so the picture moves up to keep the building in sight. */
 const makeRoom=()=>{rise=innerWidth<720&&!card.hidden?card.offsetHeight/2:0};
 function pick(p){light(p.b?.name?[p.n]:[]);show(p,p.n,p.note??describe(p.b),p.n,p.dist);if(mode==='walk')return;const u=p.b?.name?unitsIn(units.colleges,p.n):[];if(u.length){const h=document.createElement('b');h.textContent='在這棟的單位';part('.in').append(h,...u.map(x=>row(x.name,(x.where??'').replace(/^.*系辦在 /,''),()=>pickUnit(x))))}makeRoom()}
 function pickUnit(u){const c=units.colleges.find(c=>c.units.includes(u)),o=u.at.length?u:officeOf(c);light(o?o.at:[]);show(o&&spot(o.at[0]),u.name,describeUnit(u,c),o&&`${o.name}在${placeOf(o)}`);if(mode==='walk')return;if(!u.at.length)part('.go').textContent='走到學院辦公室';part('.go').hidden=!o;const a=part('.site');a.href=u.url;a.hidden=false;makeRoom()}
-part('.go').onclick=()=>{if(!cur?.p)return;const {p,go}=cur;walkTo(p.x,p.z,p.stand);if(go!==p.n)$('tip').textContent=`${go}。${$('tip').textContent}`};part('.x').onclick=()=>{card.hidden=true;endRent();light([]);makeRoom()};
+part('.go').onclick=()=>{if(!cur?.p)return;const {p,go}=cur;walkTo(p.x,p.z,p.stand);if(go!==p.n)$('tip').textContent=`${go}。${$('tip').textContent}`};part('.x').onclick=()=>{card.hidden=true;endBrowse();light([]);makeRoom()};
 for(const p of places){const e=document.createElement('button');e.textContent=p.n;e.className=p.shop?'shop':p.mark?'mark':'';e.style.display='none';if(p.shop)e.tabIndex=-1;else e.onclick=()=>pick(p);$('labels').append(e);p.e=e;p.on=false}
 places.forEach(p=>{p.e.style.display='';p.w=p.e.offsetWidth||p.n.length*15+18;p.e.style.display='none'});
 function row(text,side,fn){const e=document.createElement('button'),s=document.createElement('span');s.textContent=text;e.append(s);if(side){const c=document.createElement('i');c.textContent=side;e.append(c)}e.onclick=fn;return e}
@@ -369,15 +373,15 @@ function list(){const q=$('q').value.trim(),L=$('list'),head=t=>{const b=documen
  for(const g of['地標','系館與建築','宿舍','停車場']){const a=places.filter(p=>p.g===g&&matches(p,q));if(a.length)head(g);a.forEach(p=>L.append(row(p.n,p.b?.code,()=>pick(p))))}
  if(!L.children.length)head('找不到，換個名字試試')}
 /** Lists a college and shows all of its buildings at once. */
-function openCollege(c){endRent();college=c;list();const at=[...new Set(c.units.flatMap(u=>u.at))],P=at.map(spot).filter(Boolean);card.hidden=true;makeRoom();light(at);if(mode!=='air'||!P.length)return;
+function openCollege(c){endBrowse();college=c;list();const at=[...new Set(c.units.flatMap(u=>u.at))],P=at.map(spot).filter(Boolean);card.hidden=true;makeRoom();light(at);if(mode!=='air'||!P.length)return;
  const lo=[Math.min(...P.map(p=>p.x)),Math.min(...P.map(p=>p.z))],hi=[Math.max(...P.map(p=>p.x)),Math.max(...P.map(p=>p.z))],x=(lo[0]+hi[0])/2,z=(lo[1]+hi[1])/2;flyTo(x,z,hAt(x,z),Math.max(300,Math.hypot(hi[0]-lo[0],hi[1]-lo[1])*1.5+160))}
 $('q').onfocus=$('q').oninput=list;/* While a Chinese input method is still open, Enter and Escape belong to the word being typed. Safari tells only by key code 229. */
 $('q').onkeydown=e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Enter'&&$('q').value.trim())$('list').querySelector('button')?.click();if(e.key==='Escape'){$('list').hidden=true;e.target.blur()}};
 const pv=V3();function labels(){const w=innerWidth,h=innerHeight,box=[],air=mode==='air',cd=cam.position.distanceTo(ctl.target);for(const p of order){let ok=false,X,Y;const d=Math.hypot(p.x-cam.position.x,p.z-cam.position.z,p.y-cam.position.y);
-  if(air?(p.hot||p.shop?p.hot||cd<260&&d<320:p.pr<2||cd<560):(p.shop?!p.sign&&d<42:d<(p.mark?130:p.pr<2?230:120))&&d>6){pv.set(p.x,air||p.shop?p.y:Math.min(p.y,cam.position.y+d*.33),p.z).project(cam);if(pv.z<1&&Math.abs(pv.x)<1.05&&Math.abs(pv.y)<1){X=(pv.x*.5+.5)*w-6;Y=(-pv.y*.5+.5)*h-26;if(p.pin&&p.hot)X=Math.min(X,w-p.w-4);const g=p.pin?1:5;/* Houses and lanes stand closer than their labels are wide: a label without room moves up. */for(let up=0;up<(p.lane?6:1)&&!ok;up++){if(up)Y-=30;ok=!keep.some(b=>X<b.right+6&&X+p.w>b.left-6&&Y<b.bottom+4&&Y+25>b.top-4)&&!box.some(b=>X<b[0]+b[2]+g&&X+p.w+g>b[0]&&Math.abs(Y-b[1])<29)}}}
+  if(air?(p.hot||p.shop?p.hot||cd<260&&d<320:p.pr<2||cd<560):(p.shop?!p.sign&&d<42:d<(p.mark?130:p.pr<2?230:120))&&d>6){pv.set(p.x,air||p.shop?p.y:Math.min(p.y,cam.position.y+d*.33),p.z).project(cam);if(pv.z<1&&Math.abs(pv.x)<1.05&&Math.abs(pv.y)<1){X=(pv.x*.5+.5)*w-6;Y=(-pv.y*.5+.5)*h-26;if(p.pin&&p.hot)X=Math.min(X,w-p.w-4);const g=p.pin?1:5;/* Houses and lanes stand closer than their labels are wide: a label without room moves up. The name of a shop only a little, or it would seem to belong to another house; it comes up nearer by. */for(let up=0;up<(p.pin&&p.lane.what?2:p.lane?6:1)&&!ok;up++){if(up)Y-=30;ok=!keep.some(b=>X<b.right+6&&X+p.w>b.left-6&&Y<b.bottom+4&&Y+25>b.top-4)&&!box.some(b=>X<b[0]+b[2]+g&&X+p.w+g>b[0]&&Math.abs(Y-b[1])<29)}}}
   if(ok){box.push([X,Y,p.w]);p.e.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`}if(ok!==p.on){p.on=ok;p.e.style.display=ok?'':'none'}}}
 
-/* ---------- rentals: one label per lane, and nothing else on the map meanwhile ---------- */
+/* ---------- rentals and shops: one label per lane, and nothing else on the map meanwhile ---------- */
 /** An entry is one lane, or a part of a long road: then `road` names the road and `box` says which part. */
 const roadsOf=l=>[l.road??l.name].flat(),addr=(l,h)=>roadsOf(l)[0]+h.no;
 /** Whether a road belongs to an entry; the alleys (弄) of a lane count as the lane. */
@@ -385,23 +389,33 @@ const onLane=(l,n)=>!!n&&roadsOf(l).some(r=>n.startsWith(r)&&/^(\d+弄)?$/.test(
 /** What stands on the door plate, short enough for the map: 145之3號 is 145-3. */
 const plate=h=>h.no.match(/^\d+(之\d+)?/)[0].replace('之','-');
 /** Houses in an entry; one house can have two landlords, each with a line of their own. */
-const countOf=l=>new Set(l.homes.map(h=>h.no)).size;
-/** Closest point on the middle of a lane. */
-function nearLane(l,at){let best=null;for(const r of roads)if(roadsOf(l).includes(r.n))for(let i=1;i<r.p.length;i++){const[a,b]=[r.p[i-1],r.p[i]],t=clamp(((at[0]-a[0])*(b[0]-a[0])+(at[1]-a[1])*(b[1]-a[1]))/((b[0]-a[0])**2+(b[1]-a[1])**2)),q=[mix(a[0],b[0],t),mix(a[1],b[1],t)],d=Math.hypot(q[0]-at[0],q[1]-at[1]);if(!best||d<best[2])best=[...q,d]}return best}
+const countOf=l=>l.what?l.homes.length:new Set(l.homes.map(h=>h.no)).size;
+/** Closest point on the middle of these roads, and with `out` only of what a wall facing that way looks at. */
+function nearRoad(at,ok,out){let best=null;for(const r of roads)if(ok(r))for(let i=1;i<r.p.length;i++){const[a,b]=[r.p[i-1],r.p[i]],t=clamp(((at[0]-a[0])*(b[0]-a[0])+(at[1]-a[1])*(b[1]-a[1]))/((b[0]-a[0])**2+(b[1]-a[1])**2)),q=[mix(a[0],b[0],t),mix(a[1],b[1],t)],d=Math.hypot(q[0]-at[0],q[1]-at[1]);if((!best||d<best[2])&&(!out||(q[0]-at[0])*out[0]+(q[1]-at[1])*out[1]>d*.5))best=[...q,d]}return best}
 /** Tints one house of a row: its own width, ten metres deep, as high as the block it stands in. */
 function paintHome(p){const[x,z,w]=p.pin.at;if(!w)return;/* Only its gate is known. */const [ux,uz]=p.into,at=(s,d)=>[x-uz*s+ux*d,z+ux*s+uz*d],b=blds.find(b=>inside(...at(0,5),b.p)),y=b?.y0??hAt(x,z),s=new THREE.Shape();[at(-w/2,0),at(w/2,0),at(w/2,11),at(-w/2,11)].forEach((q,i)=>i?s.lineTo(q[0],-q[1]):s.moveTo(q[0],-q[1]));
  const m=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:(b?b.top-b.y0:9)+3.4,bevelEnabled:false}).rotateX(-Math.PI/2),glowM);m.position.y=y-2;m.renderOrder=5;glow.add(m)}
-const only=l=>{for(const p of[...places,...lanes,...lanes.flatMap(p=>p.pins)]){p.on=false;p.e.style.display='none'}order=l};
-lanes=(D.rent?.lanes??[]).map(l=>({n:`${l.name}・${countOf(l)} 間`,x:l.at[0],z:l.at[1],y:hAt(...l.at)+12,stand:l.at,from:l.from,dist:l.dist,pr:0,lane:l,pins:[]}));
-for(const p of lanes){const e=document.createElement('button');e.textContent=p.n;e.className='lane';e.onclick=()=>pickLane(p);$('labels').append(e);p.e=e;p.w=e.offsetWidth||p.n.length*15+24;e.style.display='none';p.on=false;
- // A house whose door is known gets its number on the map; the others are only in the list.
- for(const h of p.lane.homes){if(!h.at)continue;const q=h.from??nearLane(p.lane,h.at),d=Math.hypot(h.at[0]-q[0],h.at[1]-q[1]),b=document.createElement('button'),pin={n:h.name||addr(p.lane,h),x:h.at[0],z:h.at[1],y:hAt(h.at[0],h.at[1])+5,stand:[mix(q[0],h.at[0],.2),mix(q[1],h.at[1],.2)],into:[(h.at[0]-q[0])/d,(h.at[1]-q[1])/d],pr:0,lane:p.lane,pin:h,e:b,on:false};
-  b.textContent=plate(h);b.className='pin';b.title=`${h.name} ${h.no}`.trim();b.setAttribute('aria-label',b.title);b.onclick=()=>pickHome(h);$('labels').append(b);pin.w=b.offsetWidth||30;b.style.display='none';p.pins.push(pin)}}
-$('rent-sum').textContent=`目前約 ${lanes.reduce((n,p)=>n+countOf(p.lane),0)} 間，點巷子看有哪些。`;$('rent-lanes').replaceChildren(...lanes.map(p=>{const e=row(p.lane.name,`${countOf(p.lane)} 間 ›`,()=>pickLane(p));e.className='row';return e}));
+const only=l=>{for(const p of[...places,...[...sets.rent,...sets.food].flatMap(p=>[p,...p.pins])]){p.on=false;p.e.style.display='none'}order=l};
+/** Where to stand to read the sign of a shop: a few steps along the street from q, on the side with more room behind for the camera. */
+function facing(at,q,out){let best=null;for(const s of[6,-6,4,-4,0]){const p=[q[0]-out[1]*s,q[1]+out[0]*s],d=Math.hypot(p[0]-at[0],p[1]-at[1])||1;let room=0;while(room<7&&free(p[0]+(p[0]-at[0])/d*room,p[1]+(p[1]-at[1])/d*room))room+=.5;if(!best||room>best[2])best=[...p,room]}return best.slice(0,2)}
+/** Puts an entry on the map: its own label, and one for each of its houses or shops whose place is known. */
+function addLane(set,l,n){const p={n,x:l.at[0],z:l.at[1],y:hAt(...l.at)+12,stand:l.at,from:l.from,dist:l.dist,pr:0,lane:l,set,pins:[],on:false},label=(q,name,fn)=>{const e=document.createElement('button');e.className=name;e.onclick=fn;$('labels').append(e);q.e=e;return e};
+ label(p,'lane',()=>pickLane(p)).textContent=n;p.w=p.e.offsetWidth||n.length*15+24;p.e.style.display='none';sets[set].push(p);
+ for(const h of l.homes){if(!h.at)continue;const q=h.from??nearRoad(h.at,h.ok??(r=>roadsOf(l).includes(r.n)),h.out)??l.at,d=Math.hypot(h.at[0]-q[0],h.at[1]-q[1])||1,pin={n:h.name||addr(l,h),x:h.at[0],z:h.at[1],y:hAt(h.at[0],h.at[1])+5,stand:h.out?facing(h.at,q,h.out):[mix(q[0],h.at[0],.2),mix(q[1],h.at[1],.2)],into:h.out?.map(v=>-v)??[(h.at[0]-q[0])/d,(h.at[1]-q[1])/d],pr:0,lane:l,pin:h,on:false},b=label(pin,'pin',()=>pickHome(h));
+  pin.short=l.what?h.name:plate(h);b.textContent=pin.short;b.title=`${h.name} ${h.no??''}`.trim();b.setAttribute('aria-label',b.title);pin.w=b.offsetWidth||30;b.style.display='none';p.pins.push(pin)}}
+for(const l of D.rent?.lanes??[])addLane('rent',l,`${l.name}・${countOf(l)} 間`);
+/* A shop stands where its sign hangs; one without a sign faces the nearest road. */
+const DRIVE=['secondary','tertiary','unclassified','residential','service','living_street','pedestrian'];
+for(const{吃的,商店,...a}of D.food?.areas??[])for(const[what,shops]of Object.entries({吃的,商店})){if(!shops?.length)continue;
+ const homes=shops.map(([name,kind,x,z,sign=name])=>{const s=D.street.signs.filter(s=>s[0]===sign&&Math.hypot(s[1]-x,s[2]-z)<16).sort((a,b)=>Math.hypot(a[1]-x,a[2]-z)-Math.hypot(b[1]-x,b[2]-z))[0];return{name,kind,at:s?[s[1],s[2],Math.max(3,s[5])]:[x,z,4],out:s&&[s[3],s[4]],ok:r=>DRIVE.includes(r.k)}});
+ addLane('food',{...a,what,homes},`${a.name}・${what} ${shops.length} 家`)}
+$('rent-sum').textContent=`目前約 ${sets.rent.reduce((n,p)=>n+countOf(p.lane),0)} 間，點巷子看有哪些。`;
+const laneRow=p=>{const e=row(p.lane.name,`${countOf(p.lane)} ${p.lane.what?'家':'間'} ›`,()=>pickLane(p));e.className='row';return e};$('rent-lanes').replaceChildren(...sets.rent.map(laneRow));
+$('food-lanes').replaceChildren(...['吃的','商店'].flatMap(k=>[Object.assign(document.createElement('h3'),{textContent:k}),...sets.food.filter(p=>p.lane.what===k).map(laneRow)]));
 $('rent-report').querySelector('button').onclick=()=>openReport();
-function startRent(){if(mode!=='air')setMode('air');renting=true;lane=null;card.hidden=true;$('list').hidden=true;light([]);makeRoom();only(lanes);if(!lanes.length)return;
+function startBrowse(what){if(mode!=='air')setMode('air');browse=what;lanes=sets[what];lane=null;card.hidden=true;$('list').hidden=true;light([]);makeRoom();only(lanes);if(!lanes.length)return;
  const X=lanes.map(p=>p.x),Z=lanes.map(p=>p.z),lo=[Math.min(...X),Math.min(...Z)],hi=[Math.max(...X),Math.max(...Z)],x=(lo[0]+hi[0])/2,z=(lo[1]+hi[1])/2;flyTo(x,z,hAt(x,z),Math.max(520,Math.hypot(hi[0]-lo[0],hi[1]-lo[1])*.9+160))}
-function endRent(){if(!renting)return;renting=false;lane=null;only(places)}
+function endBrowse(){if(!browse)return;browse='';lane=null;only(places)}
 /** Paints the lane itself, or the part of the road an entry covers. */
 function paintLane(l){const[x0,z0,x1,z1]=l.box??[-1e9,-1e9,1e9,1e9];for(const r of roads){if(!onLane(l,r.n))continue;const v=[],w=r.w/2+.8;
  for(let i=1;i<r.p.length;i++){const[a,b]=[r.p[i-1],r.p[i]],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/L*w,nz=(b[0]-a[0])/L*w,k=Math.ceil(L/4),at=(t,s)=>{const x=mix(a[0],b[0],t)+nx*s,z=mix(a[1],b[1],t)+nz*s;return[x,hAt(x,z)+.6,z]};
@@ -415,14 +429,16 @@ function frameLane(p){const mid=k=>{const v=p.pins.map(q=>q[k]);return v.length?
  for(;d<800;d*=1.05){c.position.copy(t).add(V3(p.from[0],1,p.from[1]).setLength(d));c.lookAt(t);c.updateMatrixWorld();
   if(p.pins.every(q=>{pv.set(q.x,q.y,q.z).project(c);const X=(pv.x*.5+.5)*w,Y=(-pv.y*.5+.5)*h;return X>22&&X<w-22&&Y>30&&Y<h&&!over.some(b=>X>b.left-22&&X<b.right+22&&Y>b.top-6&&Y<b.bottom+32)}))break}
  flyTo(t.x,t.z,t.y,d,p.from)}
-function pickLane(p){if(!renting)startRent();lane=p;const l=p.lane;show(p,l.name,`${countOf(l)} 間租屋處`,p.n,p.dist);light([]);paintLane(l);showPins(p);part('.in').append(...l.homes.map(h=>row(h.no,h.name,()=>pickHome(h))));makeRoom();if(mode==='air')frameLane(p)}
-function showPins(p,h){for(const q of p.pins){q.hot=q.pin===h;q.e.classList.toggle('hot',q.hot);q.e.textContent=q.hot?q.n:plate(q.pin);q.e.style.display='';q.w=q.e.offsetWidth||30}only([...[...p.pins].sort((a,b)=>!!b.hot-!!a.hot),...lanes.filter(q=>q!==p)])}
-function pickHome(h){const p=lane,l=p.lane,pin=p.pins.find(q=>q.pin===h);light([]);paintLane(l);if(pin){paintHome(pin);flyTo(pin.x,pin.z,pin.y,95,[-pin.into[0],-pin.into[1]])}showPins(p,h);cur={p:pin??p,go:h.name?`${h.name}在${addr(l,h)}`:pin?pin.n:`${homeName(h)}在這條巷子裡`};part('h2').textContent=homeName(h);
+function pickLane(p){if(browse!==p.set)startBrowse(p.set);lane=p;const l=p.lane;show(p,l.name,l.what?`${countOf(l)} 家${l.what}`:`${countOf(l)} 間租屋處`,p.n,p.dist);light([]);paintLane(l);showPins(p);part('.in').append(...l.homes.map(h=>row(...(l.what?[h.name,h.kind]:[h.no,h.name]),()=>pickHome(h))));makeRoom();if(mode==='air')frameLane(p)}
+function showPins(p,h){for(const q of p.pins){q.hot=q.pin===h;q.e.classList.toggle('hot',q.hot);q.e.textContent=q.hot?q.n:q.short;q.e.style.display='';q.w=q.e.offsetWidth||30}only([...[...p.pins].sort((a,b)=>!!b.hot-!!a.hot),...lanes.filter(q=>q!==p)])}
+function pickHome(h){const p=lane,l=p.lane,pin=p.pins.find(q=>q.pin===h);light([]);paintLane(l);if(pin){paintHome(pin);flyTo(pin.x,pin.z,pin.y,95,[-pin.into[0],-pin.into[1]])}showPins(p,h);const foot=document.createElement('div');foot.className='foot';foot.append(row('‹ 返回','',()=>pickLane(p)));
+ if(l.what){cur={p:pin,go:`${h.name}在${l.name}`};part('h2').textContent=h.name;part('p').textContent=h.kind;part('.in').replaceChildren(foot);makeRoom();return}
+ cur={p:pin??p,go:h.name?`${h.name}在${addr(l,h)}`:pin?pin.n:`${homeName(h)}在這條巷子裡`};part('h2').textContent=homeName(h);
  const tel=h.tel.map(n=>Object.assign(document.createElement('a'),{href:`tel:${n.replace(/-/g,'')}`,textContent:n}));
  /* Address; landlord and phones. Without a name the address is the title, and the phones come right below it. */
  card.classList.toggle('bare',!h.name);
  const lines=[h.name&&[addr(l,h)],[h.host,...tel.flatMap(a=>[' / ',a])],[h.old&&'資料較舊，請先打電話確認'],[!pin&&'還沒確認是哪一棟']].filter(a=>a&&a[0]);
- part('p').replaceChildren(...lines.flatMap((a,i)=>i?['\n',...a]:a));const foot=document.createElement('div');foot.className='foot';foot.append(row('‹ 返回','',()=>pickLane(p)));foot.append(row('回報租金 ›','',()=>openReport([addr(l,h),h.name].filter(Boolean).join('・'),[addr(l,h),h.name,h.host].filter(Boolean).join(' '))));
+ part('p').replaceChildren(...lines.flatMap((a,i)=>i?['\n',...a]:a));foot.append(row('回報租金 ›','',()=>openReport([addr(l,h),h.name].filter(Boolean).join('・'),[addr(l,h),h.name,h.host].filter(Boolean).join(' '))));
  /* Under a line each: what it costs, and what else people told. */
  const el=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text}),section=(kind,...a)=>{const box=document.createElement('div');box.className=kind;box.append(...a);return box},more=notesOf(l,h,'其他');
  part('.in').replaceChildren(...notesOf(l,h,'租金').map(([year,t])=>{const p=el('p','');p.append(...t.flatMap((x,i)=>i?[' / ',el('span',x)]:[el('span',x)]));return section('part',el('b',`租金（${year}）`),p)}),...(more.length?[section('part more',el('b','其他'),...more.flatMap(([when,t])=>[el('small',when),...t.map(x=>el('p',x))]))]:[]),foot);makeRoom()}
@@ -436,9 +452,9 @@ const ui=document.getElementById('campus-ui');let keep=[],n=0;setTime(hour);
 return {scene:S,camera:cam,
  enter(arriving){live=true;R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.shadowMap.autoUpdate=false;setTime(hour);if(mode!=='air')setMode('air');ctl.enabled=true;ctl.autoRotate=!calm;
   ctl.target.set(70,hAt(70,0),5);const end=V3(610,300,440);cam.position.copy(end);if(arriving&&!calm){cam.position.set(420,1150,560);fly={a:cam.position.clone(),b:end,c:ctl.target.clone(),d:ctl.target.clone(),t:0,s:2.4}}},
- leave(){live=false;ctl.enabled=false;fly=null;for(const k in keys)keys[k]=false;fwd=false;$('list').hidden=true;$('card').hidden=true;closeReport();endRent();light([]);rise=risen=0;cam.clearViewOffset()},
+ leave(){live=false;ctl.enabled=false;fly=null;for(const k in keys)keys[k]=false;pace('');$('list').hidden=true;$('card').hidden=true;closeReport();endBrowse();light([]);rise=risen=0;cam.clearViewOffset()},
  resize(w,h){keep=['#find','#bar','#back','#north','#menu'].map(q=>document.querySelector(q).getBoundingClientRect());cam.clearViewOffset();risen=0;makeRoom();cam.aspect=w/h;cam.fov=cam.aspect<.8?60:46;cam.updateProjectionMatrix()},
- rent(open){if(open)startRent();else if(!lane)endRent()},
+ browse(what){if(what)startBrowse(what);else if(!lane)endBrowse()},
  north,faceNorth(){ctl.autoRotate=false;fly=null;spin=true},
  update(dt){U.time.value+=dt;if(spin)turnNorth(dt);
   nearTrees(mode==='walk');if(gates.update(dt,mode==='walk'?W:null))R.shadowMap.needsUpdate=true;if(mode==='walk')stepWalk(dt);else{if(fly){fly.t=Math.min(1,fly.t+dt/(fly.s??1.5));const e=sst(0,1,fly.t);cam.position.lerpVectors(fly.a,fly.b,e);ctl.target.lerpVectors(fly.c,fly.d,e);if(fly.t>=1)fly=null}ctl.update(dt);const g=hAt(cam.position.x,cam.position.z)+4;if(cam.position.y<g)cam.position.y=g}

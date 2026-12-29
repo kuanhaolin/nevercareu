@@ -13,8 +13,8 @@ export interface View {
   north(): number;
   /** Swing round until north is up again, keeping the place and the height. */
   faceNorth(): void;
-  /** The rental page of the menu opened or closed. Only a campus has rentals. */
-  rent?(open: boolean): void;
+  /** The rental or the shop page of the menu opened, or '' when it closed. Only a campus has them. */
+  browse?(what: 'rent' | 'food' | ''): void;
 }
 
 export interface ViewContext {

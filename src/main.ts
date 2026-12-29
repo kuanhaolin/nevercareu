@@ -45,7 +45,7 @@ function cover(opacity: number, text = '') {
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const menu = $('menu'), panel = $('menu-panel');
 const pages = [...panel.querySelectorAll<HTMLElement>('[data-page]')];
-function openPage(name: string) { for (const p of pages) p.hidden = p.dataset.page !== name; panel.scrollTop = 0; current?.rent?.(name === 'rent' && !panel.hidden); }
+function openPage(name: string) { for (const p of pages) p.hidden = p.dataset.page !== name; panel.scrollTop = 0; current?.browse?.(!panel.hidden && (name === 'rent' || name === 'food') ? name : ''); }
 function openMenu(open: boolean) { panel.hidden = !open; menu.setAttribute('aria-expanded', String(open)); openPage('home'); }
 const compass = $('north'), needle = compass.querySelector('svg')!;
 let pointed = 0;
@@ -171,11 +171,11 @@ search.onkeydown = (e) => {
   if (e.key === 'Escape') closeSearch();
 };
 
-/* Menu: rentals and food have no content yet. The credits under "about" are required by the map licence. */
+/* Menu. The campus fills the lists of rentals and shops. The credits under "about" are required by the map licence. */
 panel.onclick = (e) => {
   const b = (e.target as HTMLElement).closest<HTMLElement>('[data-open],.back');
   if (b) openPage(b.dataset.open ?? 'home');
-  else if ((e.target as HTMLElement).closest('#rent-lanes button')) openMenu(false);
+  else if ((e.target as HTMLElement).closest('#rent-lanes button,#food-lanes button')) openMenu(false);
 };
 menu.onclick = () => { closeSearch(); $('list').hidden = true; openMenu(panel.hidden !== false); };
 // On a phone the menu lies over the search results, so only one of them is open at a time.
@@ -192,6 +192,25 @@ addEventListener('keydown', (e) => {
   e.preventDefault();
   box.focus();
 });
+
+/* The names on the map lie over it, so scrolling or pinching on one is meant for the map. Left to the browser, a trackpad
+   pinch there enlarges the whole page and pushes the card off the screen. A page that is enlarged already may be pinched back. */
+const map = $('view');
+addEventListener('wheel', (e) => {
+  if (e.ctrlKey && e.deltaY > 0 && (visualViewport?.scale ?? 1) > 1.01) { e.stopPropagation(); return; }
+  if (e.ctrlKey) e.preventDefault();
+  if (e.target === map || !(e.ctrlKey || (e.target as HTMLElement).closest('.labels'))) return;
+  e.preventDefault();
+  map.dispatchEvent(new WheelEvent('wheel', e));
+}, { passive: false, capture: true });
+// Safari reports a trackpad pinch in events of its own. On its phones they only need stopping: there the map follows the fingers.
+let pinched = 1;
+for (const type of ['gesturestart', 'gesturechange']) addEventListener(type, (e) => {
+  const { scale, clientX, clientY } = e as Event & { scale: number; clientX: number; clientY: number };
+  e.preventDefault();
+  if (type === 'gesturechange' && matchMedia('(pointer: fine)').matches) map.dispatchEvent(new WheelEvent('wheel', { ctrlKey: true, cancelable: true, clientX, clientY, deltaY: -195 * Math.log(scale / pinched) }));
+  pinched = type === 'gesturestart' ? 1 : scale;
+}, { passive: false });
 
 function resize() {
   const w = innerWidth, h = innerHeight;

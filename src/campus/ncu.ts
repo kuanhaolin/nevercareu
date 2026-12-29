@@ -7,8 +7,9 @@ export async function loadNcu(ctx: ViewContext): Promise<View> {
     if (!res.ok) throw new Error(`校園資料下載失敗（${res.status}）`);
     return res.json();
   };
-  // Rents and comments are written by hand; a slip in that file must not keep the map from opening.
+  // These two are written by hand; a slip in them must not keep the map from opening.
   const notes = get('rent-notes.json').catch((e) => { console.warn('rent-notes.json 讀不到，先不顯示租金', e); return {}; });
+  const food = get('shops.json').catch((e) => { console.warn('shops.json 讀不到，先不顯示店家', e); return { areas: [] }; });
   const [campus, units, rent] = await Promise.all([get('campus.json'), get('units.json'), get('rent.json')]);
-  return (await buildCampus({ ...campus, rent, rentNotes: await notes }, units, ctx)) as View;
+  return (await buildCampus({ ...campus, rent, rentNotes: await notes, food: await food }, units, ctx)) as View;
 }

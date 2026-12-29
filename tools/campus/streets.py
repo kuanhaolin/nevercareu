@@ -42,8 +42,44 @@ def street_walls(rings, roads):
     return walls
 
 
-def signs(shops, walls):
-    """Give every shop a place on the nearest street wall; neighbours move along the wall or up a storey."""
+def terraces(rows):
+    """Houses side by side, given one by one with where each starts and ends (x): their outlines, their fronts and the signs on them."""
+    houses, faces, signs = [], [], []
+    for t in rows:
+        line, back = sorted(t['line']), t['back']             # every house runs back the same way, so that neighbours share one wall
+        def at(x):
+            a, b = next((a, b) for a, b in zip(line, line[1:]) if x <= b[0] or b is line[-1])
+            return [x, round(a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]), 2)]
+        for k, h in enumerate(t['houses']):
+            a, b = (at(x) for x in sorted(h['x']))
+            ring = [a, b] + [[round(q[0] + back[0], 2), round(q[1] + back[1], 2)] for q in (b, a)]
+            houses.append({'id': f"{t['id']}{k}", 'floors': h['floors'], 'p': ring, 'floorsSource': '街景'} | ({} if h.get('corner') else {'wall': h['tile']}))
+            faces.append({'p': [a, b]} | {k: h[k] for k in ('tile', 'front', 'c', 'cover', 'top') if k in h})
+            if 'sign' in h: signs.append([h['sign'], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2])
+    return houses, faces, signs
+
+
+def painted(paint):
+    """Road lines drawn by hand: `off` moves one sideways, `dash` breaks it up (metres on, metres off), `hatch` lays bars across it at an angle."""
+    out = []
+    for p in paint:
+        if not {'off', 'dash', 'hatch'} & p.keys(): out.append(p); continue
+        line, run = p['line'], [0]
+        for a, b in zip(line, line[1:]): run.append(run[-1] + math.dist(a, b))
+        def at(s, off=0):
+            k = max(i for i in range(len(line) - 1) if run[i] <= max(s, 0))
+            (ax, az), (bx, bz), l = line[k], line[k + 1], run[k + 1] - run[k]
+            ux, uz = (bx - ax) / l, (bz - az) / l
+            return [round(ax + ux * (s - run[k]) - uz * off, 1), round(az + uz * (s - run[k]) + ux * off, 1)]
+        same, off, on, gap = {'w': p['w'], 'c': p['c']}, p.get('off', 0), *p.get('dash', p.get('hatch', (0, 0)))
+        if 'hatch' in p: out += [{'line': [at(s, -on / 2), at(s + on, on / 2)]} | same for s in (gap * k for k in range(int((run[-1] - on) / gap) + 1))]
+        elif 'dash' in p: out += [{'line': [at(s, off), at(s + on, off)]} | same for s in ((on + gap) * k for k in range(int(run[-1] / (on + gap))))]
+        else: out.append({'line': [at(s, off) for s in run]} | same)
+    return out
+
+
+def signs(shops, walls, broad=()):
+    """Give every shop a place on the nearest street wall; neighbours move along the wall or up a storey. On the houses in `broad` a sign is as wide as the house."""
     taken, out = {}, []
     for name, x, z in shops:
         reach = sorted((math.dist(closest(x, z, a, b), (x, z)), k) for k, (a, b, *_) in enumerate(walls))
@@ -51,9 +87,9 @@ def signs(shops, walls):
         best = None
         for d, k in reach[:6]:
             if d > 16: break
-            a, b, n, _ = walls[k]
+            a, b, n, house = walls[k]
             l = math.dist(a, b)
-            w = min(width, l - .2)
+            w = min(5.6 if house in broad else width, l - .2)
             q = closest(x, z, a, b)
             at = min(l - w / 2 - .1, max(w / 2 + .1, math.dist(a, q)))
             for level in (0, 1):
