@@ -67,6 +67,7 @@ button{cursor:pointer;border:0;background:none;min-height:44px}
 #menu-panel dd{margin:0 0 10px;line-height:1.45}
 #menu-panel dd span,#menu-panel p span{white-space:nowrap}
 #menu-panel h3+p{margin-top:6px}
+#menu-panel .note{color:#ffc84a;font-weight:600}
 #menu-panel #rent-report p{margin-top:-6px}
 :is(#rent-lanes,#rent-report) .row{font-size:16px;font-weight:600}
 #menu-panel a{color:#f7d58f}
@@ -84,8 +85,10 @@ button{cursor:pointer;border:0;background:none;min-height:44px}
 #card p:empty{height:8px;margin:0}
 #card .in b{display:block;padding:4px 16px 2px;font-size:14px;color:#5b6b74}
 #card .in button{padding:4px 16px}
+#card .in:has(.foot){max-height:none!important}#card .part{margin:0 16px;padding:8px 0;border-top:1px solid var(--line)}#card .part b{padding:0 0 2px}#card .part p{margin:0;font-size:15px}
+#card .part span{display:inline-block}#card .more{max-height:min(250px,31dvh);overflow:auto}#card .more small{display:block;font-size:13px;color:#5b6b74}#card .more p{padding-left:14px;text-indent:-14px}#card .more p::before{content:'・';display:inline-block;width:14px;text-indent:-1px}#card .more p+small{margin-top:6px}
 #card .foot{display:flex;justify-content:space-between}#card .foot button{width:auto}
-#card p a{display:inline-block;margin-right:18px;padding:10px 0;font-weight:600;color:var(--ink)}
+#card p a{display:inline-block;margin:-9px 0;padding:9px 0;font-weight:600;color:var(--ink)}
 #card .act{display:flex;align-items:center;gap:16px}
 #card .site{display:flex;align-items:center;min-height:44px;padding:0 4px;font-weight:600;color:var(--ink)}
 #bar{position:fixed;left:50%;bottom:calc(20px + var(--safe-b));transform:translateX(-50%);display:flex;align-items:center;gap:18px;padding:6px 22px 6px 6px;width:min(600px,calc(100vw - 32px));border-radius:29px;background:#22303a9e}
@@ -159,8 +162,8 @@ button{cursor:pointer;border:0;background:none;min-height:44px}
 @media(max-width:820px){#north.campus{bottom:auto;top:calc(80px + var(--safe-t))}#tip{right:76px}}
 /* A small card, so that the map stays in sight on a phone, upright or on its side. */
 @media(max-width:720px),(max-height:500px){
- #card{bottom:calc(84px + var(--safe-b));width:min(300px,calc(100vw - 32px));padding:8px 14px}#card h2{margin:0 36px 0 0;font-size:18px}#card p{margin-bottom:4px;font-size:14px}#card .x{right:2px;top:0}#card .in{margin:0 -14px 8px;max-height:122px}#card .in button{min-height:38px;padding:2px 14px;font-size:15px}#card .in b{padding:4px 14px 2px}
- #card.rent h2{margin-right:118px}#card.rent .act{position:absolute;right:42px;top:5px}#card.rent .go{min-height:38px;padding:0 9px;font-size:14px;border-radius:10px}#card.rent .in{margin-bottom:0;max-height:95px}
+ #card{bottom:calc(84px + var(--safe-b));width:min(300px,calc(100vw - 32px));padding:8px 14px}#card h2{margin:0 36px 0 0;font-size:18px}#card p{margin-bottom:4px;font-size:14px}#card .x{right:2px;top:0}#card .in{margin:0 -14px 8px;max-height:122px}#card .in button{min-height:38px;padding:2px 14px;font-size:15px}#card .in b{padding:4px 14px 2px}#card .part{margin:0 14px;padding:6px 0}#card .part b{padding:0}#card .part p{font-size:14px}#card .more{max-height:134px}
+ #card.rent h2{margin-right:118px}#card.bare h2{margin-bottom:12px}#card.rent .act{position:absolute;right:42px;top:5px}#card.rent .go{min-height:38px;padding:0 9px;font-size:14px;border-radius:10px}#card.rent .in{margin-bottom:0;max-height:95px}
 }
 @media(max-width:720px){
  #report{margin:calc(12px + var(--safe-t)) auto auto}

@@ -352,7 +352,7 @@ function light(names){const lit=new Set(names);glow.children.forEach(m=>m.geomet
 const spot=name=>places.find(p=>p.b&&p.n===name);
 /** Shows the card for a place; in walk mode it goes there instead. */
 function show(p,title,text,go,dist){if(!p?.lane)endRent();cur={p,go};$('list').hidden=true;$('q').blur();if(mode==='walk'){part('.go').click();return}
- if(p)flyTo(p.x,p.z,p.y-6,dist??(p.b?Math.max(150,Math.sqrt(p.b.area)*3.4):170),p.from);part('h2').textContent=title;part('p').textContent=text;part('.go').textContent='走到這裡';part('.in').replaceChildren();part('.site').hidden=true;card.classList.toggle('rent',!!p?.lane);card.hidden=false}
+ if(p)flyTo(p.x,p.z,p.y-6,dist??(p.b?Math.max(150,Math.sqrt(p.b.area)*3.4):170),p.from);part('h2').textContent=title;part('p').textContent=text;part('.go').textContent='走到這裡';part('.in').replaceChildren();part('.site').hidden=true;card.classList.toggle('rent',!!p?.lane);card.classList.remove('bare');card.hidden=false}
 /** On a phone the card covers the lower half, so the picture moves up to keep the building in sight. */
 const makeRoom=()=>{rise=innerWidth<720&&!card.hidden?card.offsetHeight/2:0};
 function pick(p){light(p.b?.name?[p.n]:[]);show(p,p.n,p.note??describe(p.b),p.n,p.dist);if(mode==='walk')return;const u=p.b?.name?unitsIn(units.colleges,p.n):[];if(u.length){const h=document.createElement('b');h.textContent='在這棟的單位';part('.in').append(h,...u.map(x=>row(x.name,(x.where??'').replace(/^.*系辦在 /,''),()=>pickUnit(x))))}makeRoom()}
@@ -407,6 +407,8 @@ function paintLane(l){const[x0,z0,x1,z1]=l.box??[-1e9,-1e9,1e9,1e9];for(const r 
  for(let i=1;i<r.p.length;i++){const[a,b]=[r.p[i-1],r.p[i]],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/L*w,nz=(b[0]-a[0])/L*w,k=Math.ceil(L/4),at=(t,s)=>{const x=mix(a[0],b[0],t)+nx*s,z=mix(a[1],b[1],t)+nz*s;return[x,hAt(x,z)+.6,z]};
   for(let j=0;j<k;j++){const p=at(j/k,1),q=at(j/k,-1),u=at((j+1)/k,1),o=at((j+1)/k,-1);if(p[0]<x0||p[0]>x1||p[2]<z0||p[2]>z1)continue;v.push(...p,...u,...q,...q,...u,...o)}}
  if(!v.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));const m=new THREE.Mesh(g,laneM);m.renderOrder=5;glow.add(m)}}
+/** Rents by year and notes by month from rent-notes.json, newest first: [when, lines][]. */
+const notesOf=(l,h,k)=>Object.entries(D.rentNotes?.[addr(l,h)]?.[k]??{}).sort((a,b)=>b[0].localeCompare(a[0]));
 const homeName=h=>h.name||addr(lane.lane,h);
 /** Flies to the middle of a lane's houses, far enough back to see every number clear of the card and the bars. */
 function frameLane(p){const mid=k=>{const v=p.pins.map(q=>q[k]);return v.length?(Math.min(...v)+Math.max(...v))/2:p[k]},t=V3(mid('x'),p.y-6,mid('z')),c=cam.clone(),w=innerWidth,h=innerHeight,over=[...keep,card.getBoundingClientRect()];c.setViewOffset(w,h,0,rise,w,h);let d=p.dist;
@@ -417,7 +419,13 @@ function pickLane(p){if(!renting)startRent();lane=p;const l=p.lane;show(p,l.name
 function showPins(p,h){for(const q of p.pins){q.hot=q.pin===h;q.e.classList.toggle('hot',q.hot);q.e.textContent=q.hot?q.n:plate(q.pin);q.e.style.display='';q.w=q.e.offsetWidth||30}only([...[...p.pins].sort((a,b)=>!!b.hot-!!a.hot),...lanes.filter(q=>q!==p)])}
 function pickHome(h){const p=lane,l=p.lane,pin=p.pins.find(q=>q.pin===h);light([]);paintLane(l);if(pin){paintHome(pin);flyTo(pin.x,pin.z,pin.y,95,[-pin.into[0],-pin.into[1]])}showPins(p,h);cur={p:pin??p,go:h.name?`${h.name}在${addr(l,h)}`:pin?pin.n:`${homeName(h)}在這條巷子裡`};part('h2').textContent=homeName(h);
  const tel=h.tel.map(n=>Object.assign(document.createElement('a'),{href:`tel:${n.replace(/-/g,'')}`,textContent:n}));
- part('p').replaceChildren(h.name?`${addr(l,h)}\n`:'',`${h.host}${tel.length?'\n':''}`,...tel,h.old?'\n資料較舊，請先打電話確認':'',pin?'':'\n還沒確認是哪一棟');const foot=document.createElement('div');foot.className='foot';foot.append(row('‹ 返回','',()=>pickLane(p)));foot.append(row('回報租金 ›','',()=>openReport([addr(l,h),h.name].filter(Boolean).join('・'),[addr(l,h),h.name,h.host].filter(Boolean).join(' '))));part('.in').replaceChildren(foot);makeRoom()}
+ /* Address; landlord and phones. Without a name the address is the title, and the phones come right below it. */
+ card.classList.toggle('bare',!h.name);
+ const lines=[h.name&&[addr(l,h)],[h.host,...tel.flatMap(a=>[' / ',a])],[h.old&&'資料較舊，請先打電話確認'],[!pin&&'還沒確認是哪一棟']].filter(a=>a&&a[0]);
+ part('p').replaceChildren(...lines.flatMap((a,i)=>i?['\n',...a]:a));const foot=document.createElement('div');foot.className='foot';foot.append(row('‹ 返回','',()=>pickLane(p)));foot.append(row('回報租金 ›','',()=>openReport([addr(l,h),h.name].filter(Boolean).join('・'),[addr(l,h),h.name,h.host].filter(Boolean).join(' '))));
+ /* Under a line each: what it costs, and what else people told. */
+ const el=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text}),section=(kind,...a)=>{const box=document.createElement('div');box.className=kind;box.append(...a);return box},more=notesOf(l,h,'其他');
+ part('.in').replaceChildren(...notesOf(l,h,'租金').map(([year,t])=>{const p=el('p','');p.append(...t.flatMap((x,i)=>i?[' / ',el('span',x)]:[el('span',x)]));return section('part',el('b',`租金（${year}）`),p)}),...(more.length?[section('part more',el('b','其他'),...more.flatMap(([when,t])=>[el('small',when),...t.map(x=>el('p',x))]))]:[]),foot);makeRoom()}
 
 /* ---------- compass ---------- */
 const north=()=>mode==='walk'?W.yaw:Math.atan2(cam.position.x-ctl.target.x,cam.position.z-ctl.target.z);
