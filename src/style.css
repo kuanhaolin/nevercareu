@@ -58,8 +58,10 @@ button{cursor:pointer;border:0;background:none;min-height:44px}
 #menu-panel [data-page=home] .row{min-height:52px;font-size:17px;font-weight:600}
 #menu-panel [data-page=home] i{font-weight:500}
 #menu-panel .back{color:#bccacd}
-/* Rentals and food belong to a school, so the page of Taiwan leaves them out */
-#menu:not(.campus)+#menu-panel :is([data-open=rent],[data-open=food]){display:none}
+/* These belong to a school, so the page of Taiwan leaves them out */
+#menu:not(.campus)+#menu-panel :is([data-open=rent],[data-open=food],[data-open=social]){display:none}
+/* Nothing to press yet */
+#menu-panel ul{margin:0;padding:0;list-style:none}#menu-panel li{min-height:44px;font-size:16px;font-weight:600}#menu-panel li:hover{background:none}#menu-panel li i{font-weight:400}
 #menu-panel h2{margin:8px 20px 4px;font:600 19px/1.4 var(--face)}
 #menu-panel p{padding:0;margin:0 20px 10px}
 #menu-panel h3{margin:14px 20px 0;padding-top:14px;border-top:1px solid #ffffff2e;font:600 16px/1.4 var(--face)}

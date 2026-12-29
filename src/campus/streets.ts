@@ -93,7 +93,7 @@ const KNOWN: [RegExp, Look][] = [
   [/^桃園市召會/, look('#e6e2e4', '#a3262b')], [/^樵夫/, look('#efe8da', '#1d1b1a')], [/^廣東腸粉/, look('#d9cfbd', '#3a2a22')], [/^來來/, look('#cc332c', '#f6f3ee', undefined, ['#2f55a8'])], [/^饕客/, look('#6b1f1c', '#f3ead8')], [/^東東/, look('#e9dcc0', '#1f1c1a')],
   [/^超好夾/, look('#f0d42a', '#c9302c', undefined, ['#2f8a4c'])], [/^夏克/, look('#8a5a3e', '#1f1a18')], [/^臭豆腐/, look('#cfc9e2', '#8a1f2a')], [/^程饌/, look('#f0e03a', '#c9302c', undefined, ['#5d9a48'])], [/^比大爺/, look('#f3f3f1', '#23262b', undefined, ['#b5322b'])],
   // 五興路331巷.
-  [/^曼尼/, look('#f2f1ed', '#1f1f1f')], [/^數位網路/, look('#e9e7e3', '#2a2a2c', undefined, ['#c9402f'])], [/^咖哩老師/, look('#26272b', '#e6c14a')], [/^全曜/, look('#23306f', '#f1f1f4')], [/^楊滇風/, look('#1f3f94', '#f6e9df', undefined, ['#d2452f'])], [/^瑞麟/, look('#cf4a5c', '#fdf0e6', undefined, ['#f0d83a'])],
+  [/^曼尼/, look('#f2f1ed', '#1f1f1f')], [/^高冠/, look('#e9e7e3', '#2a2a2c', undefined, ['#c9402f'])], [/^傻師傅/, look('#cf3a3c', '#f6f1ec')], [/^咖哩老師/, look('#26272b', '#e6c14a')], [/^全曜/, look('#23306f', '#f1f1f4')], [/^楊滇風/, look('#1f3f94', '#f6e9df', undefined, ['#d2452f'])], [/^瑞麟/, look('#cf4a5c', '#fdf0e6', undefined, ['#f0d83a'])],
   [/^崇德/, look('#efece4', '#cc4a34')], [/^喜樂/, look('#c5322c', '#ffffff')], [/^25/, look('#232325', '#e9e6df')], [/^香煎/, look('#d98a76', '#3a2420')], [/^中央極品/, look('#2b2523', '#efece4')],
   [/^Backdoor/, look('#26282c', '#e9e6df', '#e2e2dc', undefined, ['#7fa08a'])],
   // Elsewhere.
