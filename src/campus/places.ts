@@ -15,12 +15,5 @@ export function matches(p: Place, query: string): boolean {
   return room ? room[1] === code : code.startsWith(q);
 }
 
-export function describe(b?: Building): string {
-  if (!b) return '位置來自 OpenStreetMap';
-  const code = (b.notice ? `${b.notice}\n` : '') + (b.code ? `代碼 ${b.code}\n` : '');
-  if (b.style === 'hall') return `${code}高度約 ${b.h} 公尺（推估）`;
-  if (b.src === '推估') return `${code}約 ${b.floors} 層（推估）`;
-  if (b.src === '導覽圖') return `${code}約 ${b.floors} 層（依學校導覽圖）`;
-  if (b.src === '街景') return `${code}${b.floors} 層（依街景）`;
-  return `${code}${b.floors} 層（資料來自${b.src === '官網' ? '系所官網' : b.src}）`;
-}
+/** What a building's card says under its name. */
+export const describe = (b?: Building) => [b?.notice, b?.code && `代碼 ${b.code}`].filter(Boolean).join('\n');

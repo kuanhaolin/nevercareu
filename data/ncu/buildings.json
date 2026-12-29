@@ -74,7 +74,7 @@
   {"osm": 264560214, "name": "男十三舍", "floors": 8, "floorsSource": "OpenStreetMap", "wall": "#976758"},
   {"osm": 268561417, "name": "男十一舍", "floors": 6, "floorsSource": "推估", "wall": "#b3a998"},
   {"osm": 268561418, "name": "志道樓", "floors": 2, "floorsSource": "OpenStreetMap", "wall": "#cfc8ba"},
-  {"osm": 268561936, "name": "松苑餐廳", "notice": "整修停用（2026-08 學校導覽圖）", "floors": 2, "floorsSource": "導覽圖", "wall": "#cfa88a"},
+  {"osm": 268561936, "name": "松苑餐廳", "notice": "整修停用（2026-08）", "floors": 2, "floorsSource": "導覽圖", "wall": "#cfa88a"},
   {"osm": 268561943, "name": "前瞻科技中心", "aliases": [ "前瞻科技研究中心" ], "floors": 4, "floorsSource": "導覽圖", "wall": "#dde3e8"},
   {"osm": 268824430, "name": "男七舍", "floors": 4, "floorsSource": "街景", "wall": "#9b988f"},
   {"osm": 268824432, "name": "男六舍", "floors": 4, "floorsSource": "推估", "wall": "#98958c"},

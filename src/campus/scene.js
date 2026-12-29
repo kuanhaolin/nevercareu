@@ -351,11 +351,11 @@ function light(names){const lit=new Set(names);glow.children.forEach(m=>m.geomet
 const spot=name=>places.find(p=>p.b&&p.n===name);
 /** Shows the card for a place; in walk mode it goes there instead. */
 function show(p,title,text,go,dist){if(!p?.lane)endRent();cur={p,go};$('list').hidden=true;$('q').blur();if(mode==='walk'){part('.go').click();return}
- if(p)flyTo(p.x,p.z,p.y-6,dist??(p.b?Math.max(150,Math.sqrt(p.b.area)*3.4):170),p.from);part('h2').textContent=title;part('p').textContent=text;part('.go').textContent='走到這裡';part('.in').replaceChildren();part('.site').hidden=true;card.hidden=false}
+ if(p)flyTo(p.x,p.z,p.y-6,dist??(p.b?Math.max(150,Math.sqrt(p.b.area)*3.4):170),p.from);part('h2').textContent=title;part('p').textContent=text;part('.go').textContent='走到這裡';part('.in').replaceChildren();part('.site').hidden=true;card.classList.toggle('rent',!!p?.lane);card.hidden=false}
 /** On a phone the card covers the lower half, so the picture moves up to keep the building in sight. */
 const makeRoom=()=>{rise=innerWidth<720&&!card.hidden?card.offsetHeight/2:0};
-function pick(p){light(p.b?.name?[p.n]:[]);show(p,p.n,p.note??describe(p.b),p.n,p.dist);if(mode==='walk')return;const u=p.b?.name?unitsIn(units.colleges,p.n):[];if(u.length){const h=document.createElement('b');h.textContent='在這棟的單位';part('.in').append(h,...u.map(x=>row(x.name,x.where||'',()=>pickUnit(x))))}makeRoom()}
-function pickUnit(u){const c=units.colleges.find(c=>c.units.includes(u)),o=u.at.length?u:officeOf(c);light(o?o.at:[]);show(o&&spot(o.at[0]),u.name,describeUnit(u,c,units.checked),o&&`${o.name}在${placeOf(o)}`);if(mode==='walk')return;if(!u.at.length)part('.go').textContent='走到學院辦公室';part('.go').hidden=!o;const a=part('.site');a.href=u.url;a.hidden=false;makeRoom()}
+function pick(p){light(p.b?.name?[p.n]:[]);show(p,p.n,p.note??describe(p.b),p.n,p.dist);if(mode==='walk')return;const u=p.b?.name?unitsIn(units.colleges,p.n):[];if(u.length){const h=document.createElement('b');h.textContent='在這棟的單位';part('.in').append(h,...u.map(x=>row(x.name,(x.where??'').replace(/^.*系辦在 /,''),()=>pickUnit(x))))}makeRoom()}
+function pickUnit(u){const c=units.colleges.find(c=>c.units.includes(u)),o=u.at.length?u:officeOf(c);light(o?o.at:[]);show(o&&spot(o.at[0]),u.name,describeUnit(u,c),o&&`${o.name}在${placeOf(o)}`);if(mode==='walk')return;if(!u.at.length)part('.go').textContent='走到學院辦公室';part('.go').hidden=!o;const a=part('.site');a.href=u.url;a.hidden=false;makeRoom()}
 part('.go').onclick=()=>{if(!cur?.p)return;const {p,go}=cur;walkTo(p.x,p.z,p.stand);if(go!==p.n)$('tip').textContent=`${go}。${$('tip').textContent}`};part('.x').onclick=()=>{card.hidden=true;endRent();light([]);makeRoom()};
 for(const p of places){const e=document.createElement('button');e.textContent=p.n;e.className=p.shop?'shop':p.mark?'mark':'';e.style.display='none';if(p.shop)e.tabIndex=-1;else e.onclick=()=>pick(p);$('labels').append(e);p.e=e;p.on=false}
 places.forEach(p=>{p.e.style.display='';p.w=p.e.offsetWidth||p.n.length*15+18;p.e.style.display='none'});
@@ -370,9 +370,10 @@ function list(){const q=$('q').value.trim(),L=$('list'),head=t=>{const b=documen
 /** Lists a college and shows all of its buildings at once. */
 function openCollege(c){endRent();college=c;list();const at=[...new Set(c.units.flatMap(u=>u.at))],P=at.map(spot).filter(Boolean);card.hidden=true;makeRoom();light(at);if(mode!=='air'||!P.length)return;
  const lo=[Math.min(...P.map(p=>p.x)),Math.min(...P.map(p=>p.z))],hi=[Math.max(...P.map(p=>p.x)),Math.max(...P.map(p=>p.z))],x=(lo[0]+hi[0])/2,z=(lo[1]+hi[1])/2;flyTo(x,z,hAt(x,z),Math.max(300,Math.hypot(hi[0]-lo[0],hi[1]-lo[1])*1.5+160))}
-$('q').onfocus=$('q').oninput=list;$('q').onkeydown=e=>{if(e.key==='Enter'&&$('q').value.trim())$('list').querySelector('button')?.click();if(e.key==='Escape'){$('list').hidden=true;e.target.blur()}};
+$('q').onfocus=$('q').oninput=list;/* While a Chinese input method is still open, Enter and Escape belong to the word being typed. Safari tells only by key code 229. */
+$('q').onkeydown=e=>{if(e.isComposing||e.keyCode===229)return;if(e.key==='Enter'&&$('q').value.trim())$('list').querySelector('button')?.click();if(e.key==='Escape'){$('list').hidden=true;e.target.blur()}};
 const pv=V3();function labels(){const w=innerWidth,h=innerHeight,box=[],air=mode==='air',cd=cam.position.distanceTo(ctl.target);for(const p of order){let ok=false,X,Y;const d=Math.hypot(p.x-cam.position.x,p.z-cam.position.z,p.y-cam.position.y);
-  if(air?(p.hot||p.shop?p.hot||cd<260&&d<320:p.pr<2||cd<560):(p.shop?!p.sign&&d<42:d<(p.mark?130:p.pr<2?230:120))&&d>6){pv.set(p.x,air||p.shop?p.y:Math.min(p.y,cam.position.y+d*.33),p.z).project(cam);if(pv.z<1&&Math.abs(pv.x)<1.05&&Math.abs(pv.y)<1){X=(pv.x*.5+.5)*w-6;Y=(-pv.y*.5+.5)*h-26;const g=p.pin?1:5;/* Houses and lanes stand closer than their labels are wide: a label without room moves up. */for(let up=0;up<(p.lane?6:1)&&!ok;up++){if(up)Y-=30;ok=!keep.some(b=>X<b.right+6&&X+p.w>b.left-6&&Y<b.bottom+4&&Y+25>b.top-4)&&!box.some(b=>X<b[0]+b[2]+g&&X+p.w+g>b[0]&&Math.abs(Y-b[1])<29)}}}
+  if(air?(p.hot||p.shop?p.hot||cd<260&&d<320:p.pr<2||cd<560):(p.shop?!p.sign&&d<42:d<(p.mark?130:p.pr<2?230:120))&&d>6){pv.set(p.x,air||p.shop?p.y:Math.min(p.y,cam.position.y+d*.33),p.z).project(cam);if(pv.z<1&&Math.abs(pv.x)<1.05&&Math.abs(pv.y)<1){X=(pv.x*.5+.5)*w-6;Y=(-pv.y*.5+.5)*h-26;if(p.pin&&p.hot)X=Math.min(X,w-p.w-4);const g=p.pin?1:5;/* Houses and lanes stand closer than their labels are wide: a label without room moves up. */for(let up=0;up<(p.lane?6:1)&&!ok;up++){if(up)Y-=30;ok=!keep.some(b=>X<b.right+6&&X+p.w>b.left-6&&Y<b.bottom+4&&Y+25>b.top-4)&&!box.some(b=>X<b[0]+b[2]+g&&X+p.w+g>b[0]&&Math.abs(Y-b[1])<29)}}}
   if(ok){box.push([X,Y,p.w]);p.e.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`}if(ok!==p.on){p.on=ok;p.e.style.display=ok?'':'none'}}}
 
 /* ---------- rentals: one label per lane, and nothing else on the map meanwhile ---------- */
@@ -395,7 +396,7 @@ for(const p of lanes){const e=document.createElement('button');e.textContent=p.n
  // A house whose door is known gets its number on the map; the others are only in the list.
  for(const h of p.lane.homes){if(!h.at)continue;const q=h.from??nearLane(p.lane,h.at),d=Math.hypot(h.at[0]-q[0],h.at[1]-q[1]),b=document.createElement('button'),pin={n:h.name||addr(p.lane,h),x:h.at[0],z:h.at[1],y:hAt(h.at[0],h.at[1])+5,stand:[mix(q[0],h.at[0],.2),mix(q[1],h.at[1],.2)],into:[(h.at[0]-q[0])/d,(h.at[1]-q[1])/d],pr:0,lane:p.lane,pin:h,e:b,on:false};
   b.textContent=plate(h);b.className='pin';b.title=`${h.name} ${h.no}`.trim();b.setAttribute('aria-label',b.title);b.onclick=()=>pickHome(h);$('labels').append(b);pin.w=b.offsetWidth||30;b.style.display='none';p.pins.push(pin)}}
-$('rent-sum').textContent=`學校附近 ${lanes.reduce((n,p)=>n+countOf(p.lane),0)} 間，點巷子看有哪些。`;$('rent-lanes').replaceChildren(...lanes.map(p=>{const e=row(p.lane.name,`${countOf(p.lane)} 間 ›`,()=>pickLane(p));e.className='row';return e}));
+$('rent-sum').textContent=`目前約 ${lanes.reduce((n,p)=>n+countOf(p.lane),0)} 間，點巷子看有哪些。`;$('rent-lanes').replaceChildren(...lanes.map(p=>{const e=row(p.lane.name,`${countOf(p.lane)} 間 ›`,()=>pickLane(p));e.className='row';return e}));
 function startRent(){if(mode!=='air')setMode('air');renting=true;lane=null;card.hidden=true;$('list').hidden=true;light([]);makeRoom();only(lanes);if(!lanes.length)return;
  const X=lanes.map(p=>p.x),Z=lanes.map(p=>p.z),lo=[Math.min(...X),Math.min(...Z)],hi=[Math.max(...X),Math.max(...Z)],x=(lo[0]+hi[0])/2,z=(lo[1]+hi[1])/2;flyTo(x,z,hAt(x,z),Math.max(520,Math.hypot(hi[0]-lo[0],hi[1]-lo[1])*.9+160))}
 function endRent(){if(!renting)return;renting=false;lane=null;only(places)}
@@ -405,7 +406,12 @@ function paintLane(l){const[x0,z0,x1,z1]=l.box??[-1e9,-1e9,1e9,1e9];for(const r 
   for(let j=0;j<k;j++){const p=at(j/k,1),q=at(j/k,-1),u=at((j+1)/k,1),o=at((j+1)/k,-1);if(p[0]<x0||p[0]>x1||p[2]<z0||p[2]>z1)continue;v.push(...p,...u,...q,...q,...u,...o)}}
  if(!v.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));const m=new THREE.Mesh(g,laneM);m.renderOrder=5;glow.add(m)}}
 const homeName=h=>h.name||addr(lane.lane,h);
-function pickLane(p){if(!renting)startRent();lane=p;const l=p.lane;show(p,l.name,`${countOf(l)} 間租屋處`,p.n,p.dist);light([]);paintLane(l);showPins(p);part('.in').append(...l.homes.map(h=>row(h.no,h.name,()=>pickHome(h))));makeRoom()}
+/** Flies to the middle of a lane's houses, far enough back to see every number clear of the card and the bars. */
+function frameLane(p){const mid=k=>{const v=p.pins.map(q=>q[k]);return v.length?(Math.min(...v)+Math.max(...v))/2:p[k]},t=V3(mid('x'),p.y-6,mid('z')),c=cam.clone(),w=innerWidth,h=innerHeight,over=[...keep,card.getBoundingClientRect()];c.setViewOffset(w,h,0,rise,w,h);let d=p.dist;
+ for(;d<800;d*=1.05){c.position.copy(t).add(V3(p.from[0],1,p.from[1]).setLength(d));c.lookAt(t);c.updateMatrixWorld();
+  if(p.pins.every(q=>{pv.set(q.x,q.y,q.z).project(c);const X=(pv.x*.5+.5)*w,Y=(-pv.y*.5+.5)*h;return X>22&&X<w-22&&Y>30&&Y<h&&!over.some(b=>X>b.left-22&&X<b.right+22&&Y>b.top-6&&Y<b.bottom+32)}))break}
+ flyTo(t.x,t.z,t.y,d,p.from)}
+function pickLane(p){if(!renting)startRent();lane=p;const l=p.lane;show(p,l.name,`${countOf(l)} 間租屋處`,p.n,p.dist);light([]);paintLane(l);showPins(p);part('.in').append(...l.homes.map(h=>row(h.no,h.name,()=>pickHome(h))));makeRoom();if(mode==='air')frameLane(p)}
 function showPins(p,h){for(const q of p.pins){q.hot=q.pin===h;q.e.classList.toggle('hot',q.hot);q.e.textContent=q.hot?q.n:plate(q.pin);q.e.style.display='';q.w=q.e.offsetWidth||30}only([...[...p.pins].sort((a,b)=>!!b.hot-!!a.hot),...lanes.filter(q=>q!==p)])}
 function pickHome(h){const p=lane,l=p.lane,pin=p.pins.find(q=>q.pin===h);light([]);paintLane(l);if(pin){paintHome(pin);flyTo(pin.x,pin.z,pin.y,95,[-pin.into[0],-pin.into[1]])}showPins(p,h);cur={p:pin??p,go:h.name?`${h.name}在${addr(l,h)}`:pin?pin.n:`${homeName(h)}在這條巷子裡`};part('h2').textContent=homeName(h);
  const tel=h.tel.map(n=>Object.assign(document.createElement('a'),{href:`tel:${n.replace(/-/g,'')}`,textContent:n}));

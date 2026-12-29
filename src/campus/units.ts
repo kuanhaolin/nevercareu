@@ -20,8 +20,8 @@ export const officeOf = (c: College) => c.units.find((u) => u.name === `${c.name
 
 export const placeOf = (u: Unit) => u.at.join('、') + (u.where ? ` ${u.where}` : '');
 
-export function describeUnit(u: Unit, c: College, checked: string): string {
-  if (u.at.length) return [placeOf(u), u.note, `位置依${u.src === '官網' ? '單位官網' : '學校導覽圖'}，${checked} 查`].filter(Boolean).join('\n');
+export function describeUnit(u: Unit, c: College): string {
+  if (u.at.length) return [placeOf(u), u.note].filter(Boolean).join('\n');
   const office = officeOf(c);
   return ['位置還沒確認', u.note, office && `可以先問${office.name}：${placeOf(office)}`].filter(Boolean).join('\n');
 }

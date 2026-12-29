@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import './style.css';
 import { findCounties } from './counties';
 import { findSchools, type School, schools } from './schools';
 import { loadTaiwan } from './taiwan/data';
@@ -35,11 +34,12 @@ function campus(s: School): Promise<View> {
   return p;
 }
 
-const clouds = $('clouds'), message = $('cloud-text'), retry = $('retry'), home = $('go-home');
+const clouds = $('clouds'), message = $('cloud-text'), spinner = $('spin'), retry = $('retry'), home = $('go-home');
 function cover(opacity: number, text = '') {
   clouds.style.opacity = String(opacity);
   clouds.classList.toggle('off', opacity <= 0);
   message.textContent = text;
+  spinner.hidden = !text;
   retry.hidden = home.hidden = true;
 }
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -123,6 +123,7 @@ async function openSchool(s: School, dive = true) {
 function fail(text: string, again: () => void, back: (() => void) | null, error: unknown) {
   console.error(error);
   cover(1, `${text}，請確認網路後再試一次。`);
+  spinner.hidden = true;
   retry.hidden = false;
   retry.onclick = again;
   home.hidden = !back;
@@ -164,8 +165,9 @@ function listPlaces() {
 }
 search.onfocus = search.oninput = listPlaces;
 search.onkeydown = (e) => {
-  // Enter also ends a word in Chinese input methods; that one must not pick a school.
-  if (e.key === 'Enter' && !e.isComposing && search.value.trim()) results.querySelector('button')?.click();
+  // Enter also ends a word in Chinese input methods; that one must not pick a school. Safari tells only by key code 229.
+  if (e.isComposing || e.keyCode === 229) return;
+  if (e.key === 'Enter' && search.value.trim()) results.querySelector('button')?.click();
   if (e.key === 'Escape') closeSearch();
 };
 
