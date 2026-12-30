@@ -2,7 +2,7 @@
 
 # nevercareu
 
-[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-OPEN-4f86f7?style=for-the-badge&logo=github&logoColor=white&labelColor=555555)](https://kuanhaolin.github.io/nevercareu/)
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-OPEN-4f86f7?style=for-the-badge&logo=github&logoColor=white&labelColor=555555)](https://nevercareu.com/)
 
 **English** · [繁體中文](README.zh-TW.md)
 
