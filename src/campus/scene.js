@@ -441,7 +441,7 @@ function pickHome(h){const p=lane,l=p.lane,pin=p.pins.find(q=>q.pin===h);light([
  const tel=h.tel.map(n=>Object.assign(document.createElement('a'),{href:`tel:${n.replace(/-/g,'')}`,textContent:n}));
  /* Address; landlord and phones. Without a name the address is the title, and the phones come right below it. */
  card.classList.toggle('bare',!h.name);
- const lines=[h.name&&[addr(l,h)],[h.host,...tel.flatMap(a=>[' / ',a])],[h.old&&'資料較舊，請先打電話確認'],[!pin&&'還沒確認是哪一棟']].filter(a=>a&&a[0]);
+ const lines=[h.name&&[addr(l,h)],[h.host,...tel.flatMap(a=>[' / ',a])],[!pin&&'還沒確認是哪一棟']].filter(a=>a&&a[0]);
  part('p').replaceChildren(...lines.flatMap((a,i)=>i?['\n',...a]:a));foot.append(row('回報租金 ›','',()=>openReport([addr(l,h),h.name].filter(Boolean).join('・'),[addr(l,h),h.name,h.host].filter(Boolean).join(' '))));
  /* Under a line each: what it costs, and what else people told. */
  const el=(tag,text)=>Object.assign(document.createElement(tag),{textContent:text}),section=(kind,...a)=>{const box=document.createElement('div');box.className=kind;box.append(...a);return box},more=notesOf(l,h,'其他');
