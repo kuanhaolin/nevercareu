@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { openSuggestion } from './campus/report';
 import { findCounties } from './counties';
 import { findSchools, type School, schools } from './schools';
 import { loadTaiwan } from './taiwan/data';
@@ -175,6 +176,7 @@ search.onkeydown = (e) => {
 panel.onclick = (e) => {
   const b = (e.target as HTMLElement).closest<HTMLElement>('[data-open],.back');
   if (b) openPage(b.dataset.open ?? 'home');
+  else if ((e.target as HTMLElement).closest('#suggest')) { openMenu(false); openSuggestion(); }
   else if ((e.target as HTMLElement).closest('#rent-lanes button,#food-lanes button,#food-wheel')) openMenu(false);
 };
 menu.onclick = () => { closeSearch(); $('list').hidden = true; openMenu(panel.hidden !== false); };

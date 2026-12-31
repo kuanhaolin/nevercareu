@@ -42,8 +42,9 @@
 <div id="menu-panel" class="glass panel" hidden>
   <section data-page="home">
     <button class="row" data-open="rent">租屋<i>›</i></button>
-    <button class="row" data-open="food">店家<i>›</i></button>
-    <button class="row" data-open="social">社交障礙<i>›</i></button>
+    <button class="row" data-open="food">商家<i>›</i></button>
+    <button class="row" data-open="social">社交障礙 (未開發)<i>›</i></button>
+    <button class="row" id="suggest">建議/問題<i>›</i></button>
     <button class="row" data-open="about">關於這個網站<i>›</i></button>
   </section>
   <section data-page="rent" hidden>
@@ -61,13 +62,13 @@
   </section>
   <section data-page="food" hidden>
     <button class="row back">‹ 選單</button>
-    <h2>店家</h2>
+    <h2>商家</h2>
     <button class="row" id="food-wheel">選擇障礙<i>抽一下 ›</i></button>
     <div id="food-lanes"></div>
   </section>
   <section data-page="social" hidden>
     <button class="row back">‹ 選單</button>
-    <h2>社交障礙</h2>
+    <h2>社交障礙 (未開發)</h2>
     <ul>
       <li class="row">脫魯<i>未開放</i></li>
       <li class="row">認識<i>未開放</i></li>
@@ -99,18 +100,18 @@
   <p id="report-place"></p>
   <form novalidate>
     <label class="field" id="report-where"><span>地址<b aria-hidden="true">*</b></span><input name="where" required autocomplete="off" maxlength="60" placeholder="例如中央路100號"></label>
-    <fieldset class="chips"><legend>你要回報什麼</legend>
+    <fieldset class="chips" data-for="租金 資料有錯 我是房東"><legend>你要回報什麼</legend>
       <label><input type="radio" name="kind" value="租金" checked><span>租金</span></label><label><input type="radio" name="kind" value="資料有錯"><span>資料有錯</span></label><label><input type="radio" name="kind" value="我是房東"><span>我是房東</span></label>
     </fieldset>
     <fieldset class="chips" data-for="租金"><legend>房型</legend>
       <label><input type="radio" name="room" value="套房" checked><span>套房</span></label><label><input type="radio" name="room" value="雅房"><span>雅房</span></label><label><input type="radio" name="room" value="其他"><span>其他</span></label>
     </fieldset>
     <div class="field" data-for="租金"><label for="report-rent">租金<b aria-hidden="true">*</b></label><span class="money"><select name="per" aria-label="多久付一次"><option>每月</option><option>半年</option><option>每年</option></select><input id="report-rent" name="rent" required inputmode="numeric" autocomplete="off" maxlength="9"><i>元</i></span></div>
-    <label class="field"><span>補充<b aria-hidden="true" data-for="資料有錯 我是房東">*</b></span><textarea name="note" rows="2" maxlength="500"></textarea></label>
+    <label class="field"><span><span id="report-note">補充</span><b aria-hidden="true" data-for="資料有錯 我是房東 建議/問題">*</b></span><textarea name="note" rows="2" maxlength="500"></textarea></label>
     <input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
     <p id="report-error" role="alert"></p>
     <button id="report-send" class="go">送出</button>
-    <p class="fine">會先看過才放上網站</p>
+    <p class="fine" data-for="租金 資料有錯 我是房東">會先看過才放上網站</p>
   </form>
   <div id="report-done" hidden><p>已提交，謝謝 : )</p><button class="go" data-close>關閉</button></div>
 </dialog>
